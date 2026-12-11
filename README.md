@@ -2,7 +2,7 @@
 
 A fast, accessible marketing site for a (fictional) Kalispell, Montana heating, cooling and plumbing company: clear call and quote paths, one page per service, a service-area map, and a Netlify-ready quote form.
 
-**Live demo:** TBD
+**Live demo:** https://lone-larch-heating.netlify.app
 
 ![Cover](docs/cover.png)
 
