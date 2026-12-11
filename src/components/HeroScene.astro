@@ -1,0 +1,223 @@
+---
+// Hero illustration: first snow in the Flathead. Ridgelines, a golden western larch,
+// a warm cabin and the service van. All shapes are generated here at build time.
+import { uid } from '../lib/uid';
+
+const id = uid('scene');
+const f = (n: number) => n.toFixed(1);
+
+let seed = 42;
+const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+
+// Linear interpolation along a polyline ridge.
+const yOn = (pts: [number, number][], x: number) => {
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x0, y0] = pts[i];
+    const [x1, y1] = pts[i + 1];
+    if (x >= x0 && x <= x1) return y0 + ((x - x0) / (x1 - x0)) * (y1 - y0);
+  }
+  return pts[pts.length - 1][1];
+};
+
+// Pine silhouette (three tiers).
+const pine = (x: number, y: number, h: number) => {
+  const w = h * 0.44;
+  return (
+    `M${f(x)} ${f(y - h)}` +
+    `L${f(x + w * 0.28)} ${f(y - h * 0.64)}H${f(x + w * 0.16)}` +
+    `L${f(x + w * 0.4)} ${f(y - h * 0.32)}H${f(x + w * 0.26)}` +
+    `L${f(x + w * 0.5)} ${f(y)}H${f(x - w * 0.5)}` +
+    `L${f(x - w * 0.26)} ${f(y - h * 0.32)}H${f(x - w * 0.4)}` +
+    `L${f(x - w * 0.16)} ${f(y - h * 0.64)}H${f(x - w * 0.28)}Z`
+  );
+};
+
+const midRidge: [number, number][] = [[0, 318], [90, 302], [170, 312], [260, 296], [340, 306], [420, 292], [520, 304], [640, 296]];
+const nearRidge: [number, number][] = [[0, 366], [90, 354], [180, 362], [270, 350], [360, 358], [450, 348], [540, 356], [640, 350]];
+
+let midTrees = '';
+for (let x = 4; x < 640; x += 7 + rnd() * 9) midTrees += pine(x, yOn(midRidge, x) + 4, 12 + rnd() * 12);
+let nearTrees = '';
+for (let x = 2; x < 640; x += 9 + rnd() * 12) nearTrees += pine(x, yOn(nearRidge, x) + 6, 20 + rnd() * 22);
+
+const ridgePath = (pts: [number, number][], bottom = 520) =>
+  `M0 ${bottom}V${pts[0][1]}` + pts.map(([x, y]) => `L${x} ${y}`).join('') + `V${bottom}Z`;
+
+// Western larch: overlapping drooping tiers that widen toward the base.
+// Drawn bottom-up so each tier's drooping tips sit over the tier below.
+const larch = (cx: number, top: number, bottom: number, maxW: number, tiers: number) => {
+  const out: { d: string; tone: number }[] = [];
+  const step = (bottom - top) / (tiers + 1);
+  for (let i = 0; i < tiers; i++) {
+    const t = i / (tiers - 1);
+    const yBase = top + step * (i + 1.7);
+    const w = 3 + t * maxW + (rnd() - 0.5) * 3;
+    const h = step * 2.2;
+    const yTop = yBase - h;
+    const d =
+      `M${f(cx)} ${f(yTop)}` +
+      `C${f(cx - w * 0.25)} ${f(yTop + h * 0.45)} ${f(cx - w * 0.7)} ${f(yBase - h * 0.12)} ${f(cx - w)} ${f(yBase)}` +
+      `Q${f(cx - w * 0.45)} ${f(yBase - h * 0.3)} ${f(cx)} ${f(yBase - h * 0.2)}` +
+      `Q${f(cx + w * 0.45)} ${f(yBase - h * 0.3)} ${f(cx + w)} ${f(yBase)}` +
+      `C${f(cx + w * 0.7)} ${f(yBase - h * 0.12)} ${f(cx + w * 0.25)} ${f(yTop + h * 0.45)} ${f(cx)} ${f(yTop)}Z`;
+    out.push({ d, tone: i % 3 });
+  }
+  return out.reverse();
+};
+const bigLarch = larch(556, 150, 436, 44, 14);
+const smallLarch = larch(612, 270, 436, 22, 9);
+const backLarch = larch(34, 262, 418, 22, 9);
+const larchTones = ['#e3a73a', '#d4922a', '#f0c25e'];
+
+// Falling snow.
+const flakes = Array.from({ length: 46 }, () => ({
+  x: rnd() * 640,
+  y: rnd() * 400,
+  r: 1 + rnd() * 1.9,
+  o: 0.55 + rnd() * 0.4,
+}));
+
+// Cabin logs.
+const logs = Array.from({ length: 7 }, (_, i) => 360 + i * 9.5);
+---
+
+<svg
+  class="scene"
+  viewBox="0 0 640 520"
+  role="img"
+  aria-labelledby={`${id}-title`}
+  focusable="false"
+>
+  <title id={`${id}-title`}>
+    Illustration: a Lone Larch service van parked outside a warm cabin, with a golden larch and snowy peaks behind
+  </title>
+  <defs>
+    <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#243b4a"></stop>
+      <stop offset="0.5" stop-color="#5d7a87"></stop>
+      <stop offset="0.82" stop-color="#d9b27a"></stop>
+      <stop offset="1" stop-color="#f0cf8f"></stop>
+    </linearGradient>
+    <radialGradient id={`${id}-sun`}>
+      <stop offset="0" stop-color="#fff3cf"></stop>
+      <stop offset="0.35" stop-color="#f6dc9c" stop-opacity="0.9"></stop>
+      <stop offset="1" stop-color="#f6dc9c" stop-opacity="0"></stop>
+    </radialGradient>
+    <radialGradient id={`${id}-glow`}>
+      <stop offset="0" stop-color="#ffd27a" stop-opacity="0.75"></stop>
+      <stop offset="1" stop-color="#ffd27a" stop-opacity="0"></stop>
+    </radialGradient>
+    <linearGradient id={`${id}-beam`} x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#fff1c2" stop-opacity="0.85"></stop>
+      <stop offset="1" stop-color="#fff1c2" stop-opacity="0"></stop>
+    </linearGradient>
+    <linearGradient id={`${id}-snow`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbf9f5"></stop>
+      <stop offset="1" stop-color="#e6ebec"></stop>
+    </linearGradient>
+  </defs>
+
+  <!-- Sky and sun -->
+  <rect width="640" height="520" fill={`url(#${id}-sky)`}></rect>
+  <circle cx="452" cy="262" r="120" fill={`url(#${id}-sun)`}></circle>
+  <circle cx="452" cy="262" r="30" fill="#fff0c4"></circle>
+
+  <!-- Far peaks with snow caps -->
+  <path
+    d="M0 300 L60 255 L105 275 L170 190 L215 235 L250 215 L300 260 L360 175 L410 228 L455 205 L520 265 L580 215 L640 245 V520 H0Z"
+    fill="#7f95a3"
+  ></path>
+  <path
+    d="M170 190 L151 215 L160 211 L166 218 L174 212 L183 219 L193 213Z M360 175 L340 203 L349 198 L356 206 L365 199 L374 206 L386 203Z M455 205 L436 215 L446 213 L452 218 L459 213 L466 215Z M580 215 L556 235 L566 231 L573 238 L582 231 L592 236 L610 230Z M60 255 L47 265 L55 263 L60 268 L66 263 L75 265Z"
+    fill="#eef2f3"
+  ></path>
+  <path d="M170 190 L215 235 L250 215 L300 260 L360 175 L410 228 L455 205 L520 265 L580 215 L640 245 V300 H0Z" fill="#6d8492" opacity="0.45"></path>
+
+  <!-- Mid ridge -->
+  <path d={midTrees} fill="#3b5852"></path>
+  <path d={ridgePath(midRidge)} fill="#3b5852"></path>
+
+  <!-- Small larch behind the cabin -->
+  <g>
+    <path d="M34 270 V420" stroke="#5e3b1c" stroke-width="2.5"></path>
+    {backLarch.map((t) => <path d={t.d} fill={larchTones[t.tone]} opacity="0.92" />)}
+  </g>
+
+  <!-- Near forest ridge -->
+  <path d={nearTrees} fill="#1f3b2f"></path>
+  <path d={ridgePath(nearRidge)} fill="#1f3b2f"></path>
+
+  <!-- Snow field and drifts -->
+  <path d="M0 412 Q150 392 320 404 T640 398 V520 H0Z" fill={`url(#${id}-snow)`}></path>
+  <path d="M0 430 Q90 420 180 432 T380 428 Q470 424 640 436 V444 Q480 434 380 440 T170 444 Q80 436 0 446Z" fill="#d7e0e3" opacity="0.7"></path>
+
+  <!-- Plowed road -->
+  <path d="M0 482 Q180 462 360 468 T640 458 V484 Q480 482 360 492 T0 508Z" fill="#c3cbcf"></path>
+  <path d="M0 495 Q180 476 360 480 T640 471" stroke="#f0c25e" stroke-width="2" stroke-dasharray="14 12" fill="none" opacity="0.8"></path>
+
+  <!-- Cabin -->
+  <g>
+    <ellipse cx="112" cy="436" rx="44" ry="10" fill={`url(#${id}-glow)`}></ellipse>
+    <ellipse cx="196" cy="436" rx="44" ry="10" fill={`url(#${id}-glow)`}></ellipse>
+    <rect x="188" y="296" width="18" height="36" fill="#5e6b73"></rect>
+    <rect x="185" y="292" width="24" height="7" rx="2" fill="#f5f1e9"></rect>
+    <path d="M198 286 q-10 -10 0 -20 q9 -9 -1 -20 q-8 -9 4 -19" stroke="#f5f1e9" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.55"></path>
+    <rect x="78" y="350" width="150" height="76" fill="#8b5a2b"></rect>
+    {logs.map((y) => <path d={`M78 ${y}H228`} stroke="#6e4424" stroke-width="1.6" />)}
+    <path d="M58 356 L153 286 L248 356 Z" fill="#f5f1e9"></path>
+    <path d="M66 356 H240 L236 366 H70Z" fill="#2e3a43"></path>
+    <path d="M153 300 L222 352 H84Z" fill="#6e4424"></path>
+    <path d="M153 300 L222 352 H84Z" fill="none" stroke="#5e3b1c" stroke-width="1.5"></path>
+    <circle cx="153" cy="334" r="8" fill="#f6c453"></circle>
+    <path d="M153 326v16M145 334h16" stroke="#5e3b1c" stroke-width="1.5"></path>
+    <rect x="94" y="374" width="34" height="28" rx="2" fill="#f6c453"></rect>
+    <rect x="178" y="374" width="34" height="28" rx="2" fill="#f6c453"></rect>
+    <path d="M111 374v28M94 388h34M195 374v28M178 388h34" stroke="#5e3b1c" stroke-width="2"></path>
+    <rect x="92" y="372" width="38" height="32" rx="3" fill="none" stroke="#f5f1e9" stroke-width="2.5"></rect>
+    <rect x="176" y="372" width="38" height="32" rx="3" fill="none" stroke="#f5f1e9" stroke-width="2.5"></rect>
+    <rect x="140" y="380" width="26" height="46" rx="2" fill="#4a2e16"></rect>
+    <circle cx="160" cy="404" r="1.8" fill="#f0c25e"></circle>
+    <circle cx="134" cy="378" r="2.6" fill="#ffe7a8"></circle>
+    <path d="M70 426 Q153 418 236 426 V432 H70Z" fill="#fbf9f5"></path>
+  </g>
+
+  <!-- Big larch and its little sibling -->
+  <g>
+    <path d="M556 152 V446" stroke="#5e3b1c" stroke-width="4" stroke-linecap="round"></path>
+    {bigLarch.map((t) => <path d={t.d} fill={larchTones[t.tone]} />)}
+    <path d="M612 262 V440" stroke="#5e3b1c" stroke-width="2.5" stroke-linecap="round"></path>
+    {smallLarch.map((t) => <path d={t.d} fill={larchTones[(t.tone + 1) % 3]} />)}
+    <ellipse cx="572" cy="446" rx="60" ry="6" fill="#d7e0e3"></ellipse>
+  </g>
+
+  <!-- Service van -->
+  <g transform="translate(282 398)">
+    <path d="M-70 38 L4 36 L4 46 L-70 58Z" fill={`url(#${id}-beam)`}></path>
+    <ellipse cx="96" cy="74" rx="100" ry="6" fill="#1b2228" opacity="0.18"></ellipse>
+    <rect x="66" y="-6" width="104" height="5" rx="1.5" fill="none" stroke="#a9b6be" stroke-width="2"></rect>
+    <path d="M80 -6v5M96 -6v5M112 -6v5M128 -6v5M144 -6v5M160 -6v5" stroke="#a9b6be" stroke-width="1.5"></path>
+    <path d="M4 64 V42 Q4 35 11 34 L25 32 L38 8 Q40 4 46 4 H182 Q190 4 190 12 V64Z" fill="#234536"></path>
+    <path d="M46 4 H182 Q190 4 190 10 H40 Q42 4 46 4Z" fill="#fbf9f5"></path>
+    <path d="M29 31 L40 11 Q41 9 44 9 H60 V31Z" fill="#a8c0cc"></path>
+    <path d="M44 9 H52 L40 31 H31Z" fill="#c9dbe3"></path>
+    <path d="M64 9 V62 M66 46h8" stroke="#142a20" stroke-width="1.6"></path>
+    <path d="M4 44 H190 V52 H4Z" fill="#e3a73a"></path>
+    <circle cx="84" cy="26" r="11" fill="#142a20"></circle>
+    <path transform="translate(-12 0)" d="M96 17 Q93.6 22 90.5 25 Q93.5 24 96 24.4 Q98.5 24 101.5 25 Q98.4 22 96 17Z M96 21.5 Q92.8 27.6 88.4 31 Q92.6 29.6 96 30 Q99.4 29.6 103.6 31 Q99.2 27.6 96 21.5Z" fill="#e3a73a"></path>
+    <text x="100" y="24" fill="#fbf9f5" font-size="12.5" font-weight="700" style="font-family: var(--font-display)" letter-spacing="0.3">Lone Larch</text>
+    <text x="100.5" y="35" fill="#f0c25e" font-size="6" font-weight="700" letter-spacing="0.5" style="font-family: var(--font-body)">HEATING &amp; PLUMBING</text>
+    <rect x="2" y="37" width="6" height="5" rx="1.5" fill="#fff1c2"></rect>
+    <rect x="186" y="16" width="4" height="10" rx="1" fill="#b23a1e"></rect>
+    <path d="M2 56 H12 V64 H2Z" fill="#33414b"></path>
+    <path d="M24 64 a16 16 0 0 1 32 0Z M138 64 a16 16 0 0 1 32 0Z" fill="#142a20"></path>
+    <circle cx="40" cy="65" r="12.5" fill="#1b2228"></circle>
+    <circle cx="154" cy="65" r="12.5" fill="#1b2228"></circle>
+    <circle cx="40" cy="65" r="5" fill="#a9b6be"></circle>
+    <circle cx="154" cy="65" r="5" fill="#a9b6be"></circle>
+  </g>
+
+  <!-- Falling snow -->
+  <g fill="#ffffff">
+    {flakes.map((p) => <circle cx={f(p.x)} cy={f(p.y)} r={f(p.r)} opacity={p.o.toFixed(2)} />)}
+  </g>
+</svg>

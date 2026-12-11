@@ -1,0 +1,95 @@
+---
+import Base from '../layouts/Base.astro';
+import Ridge from '../components/Ridge.astro';
+import CircleCheck from '@lucide/astro/icons/circle-check';
+import Phone from '@lucide/astro/icons/phone';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import { business } from '../data/site';
+---
+
+<Base
+  title="Thanks, We Got Your Request"
+  description="Your request reached Lone Larch Heating & Plumbing. We will reply within one business day."
+  noindex
+>
+  <section class="thanks on-dark" aria-labelledby="thanks-title">
+    <div class="container-narrow thanks-inner">
+      <span class="thanks-icon"><CircleCheck size={44} /></span>
+      <p class="eyebrow">Request received</p>
+      <h1 id="thanks-title">Thanks. We have your request.</h1>
+      <p class="lede">
+        Someone from our Kalispell office will call or text within one business day, usually much sooner, to confirm the
+        details and offer a time window.
+      </p>
+      <div class="urgent">
+        <p><strong>Is it urgent?</strong> If you have no heat, an active leak or a sewer backup, do not wait for us to call you back.</p>
+        <a class="btn btn-gold" href={business.phone.href}><Phone size={20} /> Call {business.phone.display}</a>
+      </div>
+      <p class="back">
+        <a class="arrow-link" href="/">Back to the home page <ArrowRight size={18} /></a>
+      </p>
+    </div>
+    <Ridge fill="var(--snow-50)" back="rgb(251 249 245 / 0.1)" class="thanks-ridge" />
+  </section>
+
+  <section class="section-tight" aria-labelledby="meanwhile-title">
+    <div class="container-narrow meanwhile">
+      <h2 id="meanwhile-title">While you wait</h2>
+      <ul>
+        <li>Find your main water shut-off so you know where it is. It is usually in the basement near the front wall, in the crawlspace, or at the well pressure tank.</li>
+        <li>Note the make, model and age of the equipment if you can see a label. It helps us bring the right parts.</li>
+        <li>Clear a path to the furnace, boiler or water heater.</li>
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .thanks {
+    position: relative;
+    overflow: hidden;
+    background: var(--forest-800);
+    padding-top: clamp(3rem, 2rem + 4vw, 5.5rem);
+  }
+  .thanks-inner {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+  }
+  .thanks-icon {
+    color: var(--larch-300);
+  }
+  .thanks h1 {
+    color: var(--snow-50);
+  }
+  .urgent {
+    margin-top: 1rem;
+    padding: 1.25rem 1.4rem;
+    border: 1px solid rgb(251 249 245 / 0.2);
+    border-radius: var(--radius);
+    background: rgb(251 249 245 / 0.05);
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+  }
+  .back {
+    margin-top: 0.5rem;
+  }
+  .thanks :global(.thanks-ridge) {
+    margin-top: 3rem;
+    margin-bottom: -2px;
+  }
+  .meanwhile h2 {
+    font-size: var(--step-2);
+    margin-bottom: 1rem;
+  }
+  .meanwhile ul {
+    display: grid;
+    gap: 0.75rem;
+    padding-left: 1.2rem;
+    color: var(--slate-700);
+  }
+  .meanwhile li::marker {
+    color: var(--larch-500);
+  }
+</style>

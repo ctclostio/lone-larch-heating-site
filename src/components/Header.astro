@@ -1,0 +1,259 @@
+---
+import Logo from './Logo.astro';
+import Phone from '@lucide/astro/icons/phone';
+import Menu from '@lucide/astro/icons/menu';
+import X from '@lucide/astro/icons/x';
+import { business, nav } from '../data/site';
+
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => path === href || path.startsWith(href);
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/">
+      <Logo />
+      <span class="visually-hidden">, home</span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="Primary">
+      <ul>
+        {
+          nav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <a class="header-phone" href={business.phone.href}>
+        <Phone size={18} />
+        <span>{business.phone.display}</span>
+      </a>
+      <a class="btn btn-gold btn-sm header-quote" href="/contact/">Request a quote</a>
+
+      <a class="btn btn-forest btn-sm header-call" href={business.phone.href} aria-label={`Call ${business.phone.display}`}>
+        <Phone size={18} />
+        <span>Call</span>
+      </a>
+
+      <details class="menu">
+        <summary>
+          <span class="menu-open"><Menu size={20} /></span>
+          <span class="menu-close"><X size={20} /></span>
+          <span class="menu-label">Menu</span>
+        </summary>
+        <div class="menu-panel">
+          <nav aria-label="Primary">
+            <ul>
+              {
+                nav.map((item) => (
+                  <li>
+                    <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                      {item.label}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </nav>
+          <div class="menu-ctas">
+            <a class="btn btn-gold" href="/contact/">Request a quote</a>
+            <a class="btn btn-outline" href={business.phone.href}>
+              <Phone size={18} /> {business.phone.display}
+            </a>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgb(251 249 245 / 0.97);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.6) inset;
+  }
+  @supports (backdrop-filter: blur(8px)) {
+    .site-header {
+      background: rgb(251 249 245 / 0.9);
+      backdrop-filter: blur(10px) saturate(1.2);
+    }
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: var(--header-h);
+  }
+  .brand {
+    text-decoration: none;
+    margin-right: auto;
+    border-radius: 12px;
+  }
+  .nav-desktop {
+    display: none;
+  }
+  .nav-desktop ul {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+    padding: 0;
+  }
+  .nav-desktop a {
+    display: block;
+    padding: 0.5rem 0.75rem;
+    border-radius: 999px;
+    color: var(--slate-800);
+    font-weight: 600;
+    font-size: 0.97rem;
+    text-decoration: none;
+  }
+  .nav-desktop a:hover {
+    background: var(--snow-200);
+    color: var(--forest-900);
+  }
+  .nav-desktop a[aria-current='page'] {
+    color: var(--forest-900);
+    box-shadow: inset 0 -2px 0 var(--larch-500);
+    border-radius: 0;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .header-phone,
+  .header-quote {
+    display: none;
+  }
+  .header-phone {
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 700;
+    color: var(--forest-800);
+    text-decoration: none;
+    white-space: nowrap;
+    padding: 0.5rem 0.25rem;
+  }
+  .header-phone:hover {
+    text-decoration: underline;
+  }
+
+  /* Mobile menu: native <details>, works without JavaScript. */
+  .menu summary {
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.6rem;
+    padding: 0.45rem 0.85rem;
+    border: 2px solid var(--forest-700);
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: var(--step--1);
+    color: var(--forest-800);
+    cursor: pointer;
+    user-select: none;
+  }
+  .menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .menu summary:hover {
+    background: var(--snow-200);
+  }
+  .menu-open,
+  .menu-close {
+    display: inline-flex;
+  }
+  .menu-close,
+  .menu[open] .menu-open {
+    display: none;
+  }
+  .menu[open] .menu-close {
+    display: inline-flex;
+  }
+  .menu-panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--snow-50);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 24px 40px -20px rgb(15 31 24 / 0.45);
+    padding: 0.75rem 1.25rem 1.5rem;
+    max-height: calc(100dvh - var(--header-h));
+    overflow-y: auto;
+  }
+  .menu-panel ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+  }
+  .menu-panel li + li {
+    border-top: 1px solid var(--line);
+  }
+  .menu-panel nav a {
+    display: block;
+    padding: 0.95rem 0.25rem;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--forest-900);
+    text-decoration: none;
+  }
+  .menu-panel nav a[aria-current='page'] {
+    color: var(--larch-700);
+  }
+  .menu-ctas {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 1rem;
+  }
+
+  @media (max-width: 26rem) {
+    .menu summary {
+      width: 2.75rem;
+      height: 2.75rem;
+      padding: 0;
+      justify-content: center;
+    }
+    .menu-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+  }
+
+  @media (min-width: 66rem) {
+    .nav-desktop {
+      display: block;
+    }
+    .header-phone,
+    .header-quote {
+      display: inline-flex;
+    }
+    .header-call,
+    .menu {
+      display: none;
+    }
+    .brand {
+      margin-right: 0;
+    }
+    .nav-desktop {
+      margin-inline: auto;
+    }
+  }
+</style>

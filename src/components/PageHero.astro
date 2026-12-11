@@ -1,0 +1,68 @@
+---
+import Ridge from './Ridge.astro';
+
+interface Crumb {
+  name: string;
+  href: string;
+}
+interface Props {
+  title: string;
+  eyebrow?: string;
+  lede?: string;
+  crumbs?: Crumb[];
+}
+const { title, eyebrow, lede, crumbs = [] } = Astro.props;
+---
+
+<section class="page-hero on-dark">
+  <div class="container">
+    {
+      crumbs.length > 0 && (
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <ol>
+            <li>
+              <a href="/">Home</a>
+            </li>
+            {crumbs.map((c, i) =>
+              i === crumbs.length - 1 ? (
+                <li>
+                  <span aria-current="page">{c.name}</span>
+                </li>
+              ) : (
+                <li>
+                  <a href={c.href}>{c.name}</a>
+                </li>
+              ),
+            )}
+          </ol>
+        </nav>
+      )
+    }
+    <div class="page-hero-body">
+      <div>
+        {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+        <h1>{title}</h1>
+        {lede && <p class="lede">{lede}</p>}
+        <slot />
+      </div>
+      <slot name="aside" />
+    </div>
+  </div>
+  <Ridge fill="var(--snow-50)" back="rgb(251 249 245 / 0.12)" class="page-hero-ridge" />
+</section>
+
+<style>
+  .page-hero .eyebrow {
+    margin-bottom: 0.9rem;
+  }
+  .page-hero-body {
+    display: grid;
+    gap: 2rem;
+    align-items: center;
+  }
+  @media (min-width: 56rem) {
+    .page-hero-body:has(> :nth-child(2)) {
+      grid-template-columns: 1.4fr 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,145 @@
+---
+import '../styles/global.css';
+import EmergencyBanner from '../components/EmergencyBanner.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { business, towns } from '../data/site';
+import { services } from '../data/services';
+
+interface Crumb {
+  name: string;
+  href: string;
+}
+interface Props {
+  /** Page title without the brand suffix. */
+  title: string;
+  description: string;
+  /** Use the title exactly as given (no " | Lone Larch" suffix). */
+  rawTitle?: boolean;
+  noindex?: boolean;
+  /** Breadcrumb trail for structured data (Home is added automatically). */
+  crumbs?: Crumb[];
+  /** Extra JSON-LD nodes for this page. */
+  schema?: Record<string, unknown>[];
+}
+
+const { title, description, rawTitle = false, noindex = false, crumbs, schema = [] } = Astro.props;
+
+const site = Astro.site ?? new URL('https://lonelarch.example.com');
+const fullTitle = rawTitle ? title : `${title} | ${business.shortName}`;
+const canonical = new URL(Astro.url.pathname, site).href;
+const ogImage = new URL('/og.png', site).href;
+const businessId = new URL('/#business', site).href;
+
+const businessNode = {
+  '@type': ['HVACBusiness', 'Plumber'],
+  '@id': businessId,
+  name: business.name,
+  description: `${business.tagline}. Furnace and boiler repair, cold-climate heat pumps, water heaters, drain cleaning, winterization and 24/7 emergency service.`,
+  url: new URL('/', site).href,
+  logo: new URL('/icon-512.png', site).href,
+  image: ogImage,
+  telephone: business.phone.e164,
+  email: business.email,
+  priceRange: '$$',
+  foundingDate: String(business.founded),
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: business.address.street,
+    addressLocality: business.address.city,
+    addressRegion: business.address.region,
+    postalCode: business.address.postalCode,
+    addressCountry: business.address.country,
+  },
+  geo: { '@type': 'GeoCoordinates', latitude: business.geo.latitude, longitude: business.geo.longitude },
+  areaServed: towns.map((t) => ({ '@type': 'City', name: `${t.name}, MT` })),
+  openingHoursSpecification: business.hours.map((h) => ({
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: h.days,
+    opens: h.opens,
+    closes: h.closes,
+  })),
+  contactPoint: {
+    '@type': 'ContactPoint',
+    contactType: 'emergency',
+    telephone: business.phone.e164,
+    availableLanguage: 'English',
+    hoursAvailable: {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+      opens: '00:00',
+      closes: '23:59',
+    },
+  },
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Heating and plumbing services',
+    itemListElement: services.map((s) => ({
+      '@type': 'Offer',
+      itemOffered: { '@type': 'Service', name: s.name, url: new URL(`/services/${s.slug}/`, site).href },
+    })),
+  },
+};
+
+const graph: Record<string, unknown>[] = [businessNode, ...schema];
+if (crumbs && crumbs.length) {
+  graph.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: [{ name: 'Home', href: '/' }, ...crumbs].map((c, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: c.name,
+      item: new URL(c.href, site).href,
+    })),
+  });
+}
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+
+    <link rel="preload" href="/fonts/public-sans-latin-wght-v5.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/fraunces-latin-wght-v5.woff2" as="font" type="font/woff2" crossorigin />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#1a3328" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={business.name} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Lone Larch Heating & Plumbing: heat that holds through a Flathead winter" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <script type="application/ld+json" set:html={jsonLd} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <EmergencyBanner />
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

@@ -1,0 +1,153 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import AreaMap from '../components/AreaMap.astro';
+import CtaBand from '../components/CtaBand.astro';
+import MapPin from '@lucide/astro/icons/map-pin';
+import Clock from '@lucide/astro/icons/clock';
+import { business, towns } from '../data/site';
+
+const crumbs = [{ name: 'Service Area', href: '/service-area/' }];
+---
+
+<Base
+  title="Service Area: Kalispell, Whitefish, Bigfork & More"
+  description="Lone Larch serves Kalispell, Whitefish, Columbia Falls, Bigfork, Somers, Lakeside and Evergreen with heating, plumbing and 24/7 emergency service."
+  crumbs={crumbs}
+>
+  <PageHero
+    title="Serving the whole north end of the Flathead"
+    eyebrow="Service area"
+    lede="Our shop is in Kalispell, a short drive from every town on this page. If you are in between, on a county road or up a long driveway, we will get there."
+    crumbs={crumbs}
+  />
+
+  <section class="section" aria-labelledby="towns-title">
+    <div class="container area-layout">
+      <div class="map-col">
+        <div class="map-card card">
+          <AreaMap />
+        </div>
+        <p class="map-caption">Stylized map. Drive times are typical from our Kalispell shop in good conditions.</p>
+      </div>
+      <div>
+        <h2 id="towns-title" class="towns-title">Towns we cover every day</h2>
+        <ul class="town-list" role="list">
+          {
+            towns.map((t) => (
+              <li class="town card" id={t.slug}>
+                <div class="town-head">
+                  <h3>
+                    <MapPin size={20} />
+                    {t.name}
+                  </h3>
+                  <span class="drive">
+                    <Clock size={16} />
+                    {t.drive}
+                  </span>
+                </div>
+                <p>{t.note}</p>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="outside card">
+          <h3>Just outside the map?</h3>
+          <p>
+            We also cover Kila, Marion and Coram by arrangement. Call <a href={business.phone.href}>{business.phone.display}</a> and we
+            will tell you honestly whether we can get there in a reasonable time.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand
+    heading="In the area and out of heat?"
+    body="Our emergency line is answered 24/7. Tell us your town and we will give you an honest arrival window."
+  />
+</Base>
+
+<style>
+  .area-layout {
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (min-width: 60rem) {
+    .area-layout {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: 3.5rem;
+      align-items: start;
+    }
+    .map-col {
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem);
+    }
+  }
+  .map-card {
+    padding: 0.75rem;
+    max-width: 30rem;
+    margin-inline: auto;
+    overflow: hidden;
+  }
+  .map-caption {
+    margin-top: 0.75rem;
+    font-size: var(--step--1);
+    color: var(--muted);
+    text-align: center;
+  }
+  .towns-title {
+    font-size: var(--step-3);
+    margin-bottom: 1.5rem;
+  }
+  .town-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+  }
+  .town {
+    padding: 1.25rem 1.4rem;
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+  .town-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.5rem;
+  }
+  .town h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--step-2);
+  }
+  .town h3 :global(svg) {
+    color: var(--larch-500);
+  }
+  .drive {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    background: var(--forest-100);
+    color: var(--forest-800);
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+  .town p {
+    color: var(--slate-700);
+  }
+  .outside {
+    margin-top: 1rem;
+    padding: 1.25rem 1.4rem;
+    background: var(--snow-100);
+    border-style: dashed;
+  }
+  .outside h3 {
+    margin-bottom: 0.4rem;
+  }
+</style>

@@ -1,0 +1,174 @@
+---
+// Stylized map of the northern Flathead Valley. Town positions are projected from real
+// latitude/longitude (1° lon = 1000 units, 1° lat = 1500 units), so distances read true.
+import { uid } from '../lib/uid';
+
+interface Props {
+  class?: string;
+  compact?: boolean;
+}
+const { class: className, compact = false } = Astro.props;
+const id = uid('map');
+
+const project = (lat: number, lon: number) => ({
+  x: (lon + 114.47) * 1000 + 10,
+  y: (48.5 - lat) * 1500 + 10,
+});
+
+const places = [
+  { name: 'Whitefish', ...project(48.411, -114.337), anchor: 'end', dx: -12, dy: 4 },
+  { name: 'Columbia Falls', ...project(48.372, -114.181), anchor: 'start', dx: 12, dy: -6 },
+  { name: 'Evergreen', ...project(48.229, -114.276), anchor: 'start', dx: 12, dy: -2 },
+  { name: 'Kalispell', ...project(48.196, -114.313), anchor: 'end', dx: -14, dy: 6, hq: true },
+  { name: 'Somers', ...project(48.08, -114.234), anchor: 'end', dx: -12, dy: -4 },
+  { name: 'Lakeside', ...project(48.02, -114.236), anchor: 'end', dx: -12, dy: 5 },
+  { name: 'Bigfork', ...project(48.063, -114.073), anchor: 'start', dx: 12, dy: -2 },
+] as const;
+
+const P = Object.fromEntries(places.map((p) => [p.name, p]));
+const pt = (name: string) => `${P[name].x.toFixed(0)} ${P[name].y.toFixed(0)}`;
+
+// Highways (approximate routes between towns).
+const roads = [
+  `M${pt('Whitefish')} C150 260 160 380 ${pt('Kalispell')} C190 540 236 600 ${pt('Somers')} C246 680 236 700 ${pt('Lakeside')} L236 800`,
+  `M${pt('Kalispell')} L${pt('Evergreen')} C240 330 270 260 ${pt('Columbia Falls')} C360 190 430 150 520 130`,
+  `M${pt('Evergreen')} C260 470 330 560 380 620 L${pt('Bigfork')} C412 700 418 740 424 800`,
+  `M${pt('Somers')} C300 620 350 615 380 620`,
+];
+
+// Simple mountain glyphs for the ranges around the valley.
+const peaks = [
+  [455, 70, 26], [492, 96, 20], [418, 104, 18], [470, 150, 16],
+  [488, 330, 18], [470, 400, 22], [494, 470, 18], [480, 540, 20], [500, 610, 16],
+  [26, 320, 16], [44, 400, 20], [22, 480, 18], [52, 560, 16], [30, 640, 20], [60, 720, 16],
+] as const;
+const peakPath = peaks
+  .map(([x, y, s]) => `M${x - s} ${y + s * 0.8}L${x} ${y - s * 0.8}L${x + s} ${y + s * 0.8}Z`)
+  .join('');
+const capPath = peaks
+  .map(([x, y, s]) => `M${x} ${y - s * 0.8}L${x - s * 0.38} ${y - s * 0.18}L${x - s * 0.1} ${y - s * 0.3}L${x + s * 0.12} ${y - s * 0.14}L${x + s * 0.38} ${y - s * 0.18}Z`)
+  .join('');
+
+const scaleMiles = 5;
+const scalePx = 21.7 * scaleMiles;
+---
+
+<svg
+  class:list={['area-map', className, { compact }]}
+  viewBox="0 0 520 800"
+  role="img"
+  aria-labelledby={`${id}-title`}
+  focusable="false"
+>
+  <title id={`${id}-title`}>
+    Map of the Lone Larch service area in the Flathead Valley: Whitefish, Columbia Falls, Evergreen, Kalispell,
+    Somers, Lakeside and Bigfork, with Flathead Lake to the south
+  </title>
+  <defs>
+    <pattern id={`${id}-grid`} width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#e5dccb" stroke-width="1"></path>
+    </pattern>
+    <linearGradient id={`${id}-lake`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9fbccb"></stop>
+      <stop offset="1" stop-color="#6f97ab"></stop>
+    </linearGradient>
+  </defs>
+
+  <rect width="520" height="800" fill="#f5f1e9"></rect>
+  <rect width="520" height="800" fill={`url(#${id}-grid)`}></rect>
+
+  <!-- Ranges -->
+  <path d={peakPath} fill="#a9b6be"></path>
+  <path d={capPath} fill="#fbf9f5"></path>
+
+  <!-- Service area -->
+  <path
+    d="M120 112 C170 82 300 120 340 176 C370 222 330 300 300 360 C290 430 330 520 420 590 C470 630 470 700 440 740 C400 790 300 800 240 780 C190 760 196 700 200 660 C170 590 130 520 120 440 C104 330 70 180 120 112Z"
+    fill="#e3a73a"
+    fill-opacity="0.16"
+    stroke="#d4922a"
+    stroke-width="2"
+    stroke-dasharray="7 6"
+  ></path>
+
+  <!-- Water -->
+  <path d="M128 128 C118 110 92 80 64 48 C58 40 67 35 74 43 C102 75 130 104 139 122Z" fill={`url(#${id}-lake)`}></path>
+  <path
+    d="M520 168 C440 186 362 196 306 210 C270 224 250 282 240 340 C232 390 226 424 236 470 C250 530 300 560 312 600 C318 625 318 640 322 652"
+    fill="none"
+    stroke="#86a9bb"
+    stroke-width="5"
+    stroke-linecap="round"
+  ></path>
+  <path
+    d="M234 650 C280 640 340 646 380 652 C396 655 402 660 414 670 C420 700 426 750 434 800 L270 800 C264 770 262 746 262 730 C258 700 240 682 234 650Z"
+    fill={`url(#${id}-lake)`}
+  ></path>
+
+  <!-- Highways -->
+  <g fill="none" stroke-linecap="round">
+    {roads.map((d) => <path d={d} stroke="#fbf9f5" stroke-width="7" />)}
+    {roads.map((d) => <path d={d} stroke="#b08a5a" stroke-width="2.5" />)}
+  </g>
+
+  <!-- Labels for features -->
+  <g class="map-feature" fill="#3d5a6b" font-style="italic" text-anchor="middle">
+    <text x="350" y="735" font-size="17">Flathead Lake</text>
+    <text x="118" y="34" font-size="12">Whitefish Lake</text>
+    <text x="372" y="244" font-size="12" transform="rotate(-8 372 244)">Flathead River</text>
+  </g>
+  <g class="map-feature" fill="#5b6b76" font-size="11" letter-spacing="2" text-anchor="middle" font-weight="600">
+    <text x="452" y="30">GLACIER N.P. ↗</text>
+    <text x="500" y="470" transform="rotate(90 500 470)">SWAN RANGE</text>
+    <text x="14" y="520" transform="rotate(-90 14 520)">SALISH MOUNTAINS</text>
+  </g>
+
+  <!-- Towns -->
+  <g class="map-towns">
+    {
+      places.map((p) =>
+        'hq' in p && p.hq ? (
+          <g>
+            <circle cx={p.x} cy={p.y} r="17" fill="#1a3328" />
+            <path
+              transform={`translate(${p.x - 10} ${p.y - 11})`}
+              d="M10 1 Q8.2 5 5.8 7.6 Q8.2 6.8 10 7.1 Q11.8 6.8 14.2 7.6 Q11.8 5 10 1Z M10 5 Q7.6 9.8 4 12.6 Q7.4 11.6 10 12 Q12.6 11.6 16 12.6 Q12.4 9.8 10 5Z M10 9.2 Q7 14.6 2.4 18 Q6.6 16.8 10 17.2 Q13.4 16.8 17.6 18 Q13 14.6 10 9.2Z"
+              fill="#e3a73a"
+            />
+          </g>
+        ) : (
+          <circle cx={p.x} cy={p.y} r="7.5" fill="#1a3328" stroke="#fbf9f5" stroke-width="3" />
+        ),
+      )
+    }
+    {
+      places.map((p) => (
+        <text
+          x={p.x + p.dx}
+          y={p.y + p.dy}
+          text-anchor={p.anchor}
+          class:list={['town-label', { hq: 'hq' in p }]}
+          paint-order="stroke"
+          stroke="#f5f1e9"
+          stroke-width="5"
+          stroke-linejoin="round"
+        >
+          {p.name}
+        </text>
+      ))
+    }
+    <text x={P.Kalispell.x - 14} y={P.Kalispell.y + 24} text-anchor="end" class="hq-note" paint-order="stroke" stroke="#f5f1e9" stroke-width="4">
+      Our shop
+    </text>
+  </g>
+
+  <!-- Compass and scale -->
+  <g transform="translate(46 760)" fill="#33414b">
+    <path d="M0 -26 L7 -6 L0 -10 L-7 -6Z"></path>
+    <text x="0" y="8" font-size="12" font-weight="700" text-anchor="middle">N</text>
+  </g>
+  <g transform="translate(86 766)" stroke="#33414b" stroke-width="2" fill="none">
+    <path d={`M0 -6V0H${scalePx}V-6`}></path>
+    <text x={scalePx / 2} y="-10" font-size="11" text-anchor="middle" fill="#33414b" stroke="none">{scaleMiles} miles</text>
+  </g>
+</svg>

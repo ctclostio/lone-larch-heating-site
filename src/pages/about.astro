@@ -1,0 +1,350 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ReviewCard from '../components/ReviewCard.astro';
+import CtaBand from '../components/CtaBand.astro';
+import LarchMark from '../components/LarchMark.astro';
+import Check from '@lucide/astro/icons/check';
+import { business } from '../data/site';
+import { reviews } from '../data/content';
+
+const crumbs = [{ name: 'About', href: '/about/' }];
+
+const values = [
+  { title: 'Answer the phone', body: 'Day or night, a person picks up. If we cannot get there quickly, we say so and help you find someone who can.' },
+  { title: 'Price first', body: 'Every repair gets a written flat-rate price before work starts. You decide; there is no pressure and no clock running.' },
+  { title: 'Fix the cause', body: 'Thawing a frozen pipe is half the job. Finding the gap in the skirting that froze it is the other half.' },
+  { title: 'Leave it cleaner', body: 'Boot covers, drop cloths and a vacuum on every van. Old parts and packaging leave with us.' },
+];
+
+const timeline = [
+  { year: '2009', text: 'Dana and Ike Halvorsen start Lone Larch with one van and a phone that rings all through the first winter.' },
+  { year: '2013', text: 'A dedicated boiler and in-floor radiant crew joins, serving older Kalispell homes and new lake builds.' },
+  { year: '2018', text: 'First cold-climate heat pump installs, paired with existing furnaces as backup for the −20° nights.' },
+  { year: '2022', text: 'The cabin winterization route grows past 300 homes from Whitefish to Bigfork.' },
+  { year: 'Today', text: 'Eleven people, six vans, and the same promise: a real person answers, 24/7.' },
+];
+
+const team = [
+  { name: 'Dana Halvorsen', role: 'Co-owner, master plumber', initials: 'DH', tone: 'forest' },
+  { name: 'Ike Halvorsen', role: 'Co-owner, heating lead', initials: 'IH', tone: 'gold' },
+  { name: 'Marisol Vega', role: 'Dispatch and office', initials: 'MV', tone: 'slate' },
+  { name: 'Kyle Brandt', role: 'Heat pump installer', initials: 'KB', tone: 'timber' },
+];
+
+const credentials = [
+  'Plumbing work done or supervised by Montana-licensed plumbers',
+  'EPA Section 608 certified technicians for refrigerant work',
+  'General liability and workers compensation insurance',
+  'Background-checked, drug-tested technicians',
+  'Ongoing manufacturer training on cold-climate heat pumps and boilers',
+];
+---
+
+<Base
+  title="About Lone Larch, a Local Kalispell Heating & Plumbing Crew"
+  description="Family-run heating and plumbing in Kalispell since 2009. Meet the crew, see how we work, and why Flathead Valley homeowners call Lone Larch."
+  crumbs={crumbs}
+>
+  <PageHero
+    title="A local crew named after one stubborn tree"
+    eyebrow="About us"
+    lede={`Lone Larch has kept Flathead Valley homes warm and dry since ${business.founded}. We are a family-run shop in Kalispell, not a franchise or a call center.`}
+    crumbs={crumbs}
+  >
+    <div slot="aside" class="about-mark" aria-hidden="true">
+      <LarchMark size={180} />
+    </div>
+  </PageHero>
+
+  <section class="section" aria-labelledby="story-title">
+    <div class="container story-grid">
+      <div class="story">
+        <p class="eyebrow">Our story</p>
+        <h2 id="story-title">The last tree to turn gold</h2>
+        <p>
+          At the end of Dana and Ike's driveway outside Kalispell stands a single western larch. Every October it is the
+          last tree on the hill to turn gold, and every year that is the signal: furnace season is here.
+        </p>
+        <p>
+          They started the business in {business.founded} with one van, a set of hand-me-down tools, and a promise to
+          answer the phone no matter the hour. That first winter the phone rang at 2 a.m. more often than either of them
+          would like to remember. It still does, and someone still answers.
+        </p>
+        <p>
+          Today the crew is eleven people and six vans, but the work is the same: show up, explain the problem plainly,
+          give a fair price, and fix it so it stays fixed through the next cold snap.
+        </p>
+      </div>
+      <ol class="timeline" aria-label="Company timeline">
+        {
+          timeline.map((t) => (
+            <li>
+              <span class="t-year">{t.year}</span>
+              <p>{t.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section-snow" aria-labelledby="values-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">How we work</p>
+        <h2 id="values-title">Four rules every tech knows by heart</h2>
+      </div>
+      <ul class="values" role="list">
+        {
+          values.map((v, i) => (
+            <li class="value card">
+              <span class="v-num" aria-hidden="true">0{i + 1}</span>
+              <h3>{v.title}</h3>
+              <p>{v.body}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="team-title">
+    <div class="container team-grid">
+      <div>
+        <p class="eyebrow">The crew</p>
+        <h2 id="team-title">People you will actually meet</h2>
+        <ul class="team" role="list">
+          {
+            team.map((m) => (
+              <li class="member">
+                <span class:list={['m-avatar', `tone-${m.tone}`]} aria-hidden="true">
+                  {m.initials}
+                </span>
+                <span>
+                  <strong>{m.name}</strong>
+                  <span class="m-role">{m.role}</span>
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="creds card">
+        <h2 class="creds-title">Licensed, insured, accountable</h2>
+        <ul class="check-list">
+          {
+            credentials.map((c) => (
+              <li>
+                <Check size={20} />
+                <span>{c}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-forest on-dark" aria-labelledby="more-reviews-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Reviews</p>
+        <h2 id="more-reviews-title" class="light">What customers tell us</h2>
+      </div>
+      <ul class="review-grid" role="list">
+        {
+          reviews.slice(3).map((r) => (
+            <li>
+              <ReviewCard review={r} />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .about-mark {
+    display: none;
+  }
+  @media (min-width: 56rem) {
+    .about-mark {
+      display: block;
+      justify-self: end;
+      filter: drop-shadow(0 24px 40px rgb(0 0 0 / 0.35));
+    }
+    .about-mark :global(svg) {
+      border-radius: 40px;
+    }
+  }
+  .story-grid {
+    display: grid;
+    gap: 3rem;
+  }
+  @media (min-width: 60rem) {
+    .story-grid {
+      grid-template-columns: 1.2fr 1fr;
+      gap: 4.5rem;
+    }
+  }
+  .story h2 {
+    margin: 0.9rem 0 1.25rem;
+  }
+  .story p:not(.eyebrow) {
+    color: var(--slate-700);
+    max-width: 62ch;
+  }
+  .story p + p {
+    margin-top: 1rem;
+  }
+  .timeline {
+    list-style: none;
+    padding: 0;
+    position: relative;
+    display: grid;
+    gap: 1.5rem;
+    align-content: start;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0.45rem;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    width: 2px;
+    background: linear-gradient(var(--larch-400), var(--forest-600));
+  }
+  .timeline li {
+    position: relative;
+    padding-left: 2.25rem;
+  }
+  .timeline li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.35rem;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: var(--snow-50);
+    border: 3px solid var(--larch-500);
+  }
+  .t-year {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--step-1);
+    color: var(--forest-800);
+  }
+  .timeline p {
+    color: var(--muted);
+  }
+  .values {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  }
+  .value {
+    padding: 1.5rem;
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+  }
+  .v-num {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-weight: 700;
+    color: var(--larch-500);
+    line-height: 1;
+  }
+  .value p {
+    color: var(--muted);
+  }
+  .team-grid {
+    display: grid;
+    gap: 3rem;
+  }
+  @media (min-width: 60rem) {
+    .team-grid {
+      grid-template-columns: 1.2fr 1fr;
+      gap: 4rem;
+      align-items: start;
+    }
+  }
+  .team-grid h2 {
+    margin-top: 0.9rem;
+  }
+  .team {
+    list-style: none;
+    padding: 0;
+    margin-top: 2rem;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  }
+  .member {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+  .member strong {
+    display: block;
+  }
+  .m-role {
+    font-size: var(--step--1);
+    color: var(--muted);
+  }
+  .m-avatar {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.15rem;
+    flex: none;
+  }
+  .tone-forest {
+    background: var(--forest-800);
+    color: var(--larch-300);
+  }
+  .tone-gold {
+    background: var(--larch-400);
+    color: var(--slate-900);
+  }
+  .tone-slate {
+    background: var(--slate-700);
+    color: var(--snow-50);
+  }
+  .tone-timber {
+    background: var(--timber-500);
+    color: var(--snow-50);
+  }
+  .creds {
+    padding: 2rem;
+    border-top: 4px solid var(--forest-600);
+  }
+  .creds-title {
+    font-size: var(--step-2);
+    margin-bottom: 1.25rem;
+  }
+  .light {
+    color: var(--snow-50);
+  }
+  .review-grid {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  .review-grid :global(.review) {
+    color: var(--slate-900);
+  }
+</style>

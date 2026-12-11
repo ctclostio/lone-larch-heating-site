@@ -1,0 +1,104 @@
+---
+import Phone from '@lucide/astro/icons/phone';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import { business } from '../data/site';
+
+interface Props {
+  heading?: string;
+  body?: string;
+  quoteHref?: string;
+}
+const {
+  quoteHref = '/contact/',
+  heading = 'Cold snap on the way? Get ahead of it.',
+  body = 'Book a furnace tune-up or a winterization visit before the first −20° night, or call now if something has already gone wrong.',
+} = Astro.props;
+---
+
+<section class="cta-wrap" aria-labelledby="cta-heading">
+  <div class="container">
+    <div class="cta on-dark">
+      <div class="cta-copy">
+        <h2 id="cta-heading">{heading}</h2>
+        <p>{body}</p>
+      </div>
+      <div class="btn-row cta-actions">
+        <a class="btn btn-gold" href={business.phone.href}>
+          <Phone size={20} /> Call {business.phone.display}
+        </a>
+        <a class="btn btn-outline" href={quoteHref}>
+          Request a quote <ArrowRight size={20} />
+        </a>
+      </div>
+      <svg class="cta-art" viewBox="0 0 300 160" aria-hidden="true" focusable="false">
+        <path d="M0 160 V110 L40 80 L70 96 L120 48 L160 84 L200 62 L250 100 L300 74 V160Z" fill="#234536"></path>
+        <path d="M0 160 V130 Q80 112 160 126 T300 118 V160Z" fill="#2f5a45"></path>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta-wrap {
+    padding-block: clamp(3rem, 2rem + 4vw, 5rem);
+    background: var(--snow-50);
+  }
+  .cta {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    display: grid;
+    gap: 1.75rem;
+    align-items: center;
+    padding: clamp(2rem, 1.5rem + 3vw, 3.5rem);
+    padding-bottom: clamp(6rem, 5rem + 4vw, 8rem);
+    background:
+      radial-gradient(120% 120% at 100% 0%, rgb(227 167 58 / 0.22), transparent 55%),
+      var(--forest-800);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+  }
+  @media (min-width: 56rem) {
+    .cta {
+      grid-template-columns: 1.3fr auto;
+      padding-bottom: clamp(2rem, 1.5rem + 3vw, 3.5rem);
+      padding-right: clamp(2rem, 1.5rem + 3vw, 3.5rem);
+    }
+  }
+  .cta h2 {
+    color: var(--snow-50);
+    font-size: var(--step-3);
+  }
+  .cta-copy p {
+    margin-top: 0.75rem;
+    color: #c8d3cd;
+    max-width: 44ch;
+    font-size: var(--step-1);
+    line-height: 1.5;
+  }
+  .cta-actions {
+    position: relative;
+    z-index: 1;
+  }
+  @media (min-width: 56rem) {
+    .cta-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+  .cta-art {
+    position: absolute;
+    z-index: -1;
+    right: 0;
+    bottom: 0;
+    width: min(100%, 420px);
+    height: auto;
+    aspect-ratio: 300 / 160;
+    opacity: 0.9;
+  }
+  @media (min-width: 56rem) {
+    .cta-art {
+      opacity: 0.35;
+    }
+  }
+</style>

@@ -1,0 +1,92 @@
+---
+import { business } from '../data/site';
+---
+
+<aside class="emergency on-dark" aria-label="Emergency service">
+  <div class="container emergency-inner">
+    <p>
+      <span class="dot" aria-hidden="true"></span>
+      <strong>No heat or a burst pipe?</strong>
+      <span class="long">A real person answers our emergency line 24/7.</span>
+    </p>
+    <a class="emergency-call" href={business.phone.href}>
+      Call <span class="nowrap">{business.phone.display}</span>
+    </a>
+  </div>
+</aside>
+
+<style>
+  .emergency {
+    background: var(--ember-600);
+    color: #fff;
+    font-size: var(--step--1);
+  }
+  .emergency-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+    min-height: 2.6rem;
+    padding-block: 0.4rem;
+  }
+  p {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    line-height: 1.35;
+  }
+  @media (max-width: 24rem) {
+    .emergency {
+      font-size: 0.8rem;
+    }
+  }
+  .dot {
+    position: relative;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: #fff;
+    flex: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .dot::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: #fff;
+      animation: ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+  }
+  @keyframes ping {
+    75%,
+    100% {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+  .emergency .emergency-call {
+    flex: none;
+    color: #fff;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+    padding-block: 0.35rem;
+  }
+  .emergency .emergency-call:hover {
+    color: #fff;
+    text-decoration-color: var(--larch-300);
+  }
+  .nowrap {
+    white-space: nowrap;
+  }
+  .long {
+    display: none;
+  }
+  @media (min-width: 46rem) {
+    .long {
+      display: inline;
+    }
+  }
+</style>

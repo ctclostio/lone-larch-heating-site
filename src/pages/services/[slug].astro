@@ -1,0 +1,249 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import ServiceIcon from '../../components/ServiceIcon.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import Check from '@lucide/astro/icons/check';
+import CircleAlert from '@lucide/astro/icons/circle-exclamation-point';
+import Snowflake from '@lucide/astro/icons/snowflake';
+import Phone from '@lucide/astro/icons/phone';
+import { services, serviceBySlug, type Service } from '../../data/services';
+import { business, towns } from '../../data/site';
+
+export const getStaticPaths = (() => services.map((service) => ({ params: { slug: service.slug }, props: { service } }))) satisfies GetStaticPaths;
+
+interface Props {
+  service: Service;
+}
+const { service } = Astro.props;
+const crumbs = [
+  { name: 'Services', href: '/services/' },
+  { name: service.name, href: `/services/${service.slug}/` },
+];
+const related = service.related.map(serviceBySlug).filter((s): s is Service => Boolean(s));
+const isEmergency = service.slug === 'emergency-service';
+const quoteHref = `/contact/?service=${service.slug}`;
+
+const schema = [
+  {
+    '@type': 'Service',
+    name: service.name,
+    description: service.description,
+    serviceType: service.name,
+    provider: { '@id': new URL('/#business', Astro.site).href },
+    areaServed: towns.map((t) => ({ '@type': 'City', name: `${t.name}, MT` })),
+    url: new URL(`/services/${service.slug}/`, Astro.site).href,
+  },
+];
+---
+
+<Base title={service.title} description={service.description} crumbs={crumbs} schema={schema}>
+  <PageHero title={service.name} eyebrow="Service" lede={service.intro} crumbs={crumbs}>
+    <div class="btn-row">
+      <a class:list={['btn', isEmergency ? 'btn-ember' : 'btn-gold']} href={business.phone.href}>
+        <Phone size={20} />
+        {isEmergency ? `Emergency line ${business.phone.display}` : `Call ${business.phone.display}`}
+      </a>
+      <a class="btn btn-outline" href={quoteHref}>Request a quote <ArrowRight size={20} /></a>
+    </div>
+    <div slot="aside" class="hero-icon" aria-hidden="true">
+      <ServiceIcon name={service.icon} size={120} />
+    </div>
+  </PageHero>
+
+  <section class="section" aria-label={`${service.name} details`}>
+    <div class="container detail-grid">
+      <section class="detail-card card signs" aria-labelledby="signs-title">
+        <h2 id="signs-title">{service.signsHeading}</h2>
+        <ul class="sign-list">
+          {
+            service.signs.map((sign) => (
+              <li>
+                <CircleAlert size={20} />
+                <span>{sign}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+      <section class="detail-card card included" aria-labelledby="included-title">
+        <h2 id="included-title">What is included</h2>
+        <ul class="check-list">
+          {
+            service.included.map((item) => (
+              <li>
+                <Check size={20} />
+                <span>{item}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </div>
+
+    <div class="container">
+      <aside class="winter on-dark" aria-labelledby="winter-title">
+        <span class="winter-icon"><Snowflake size={28} /></span>
+        <div>
+          <p class="eyebrow">Montana winter note</p>
+          <h2 id="winter-title">{service.winter.heading}</h2>
+          <p>{service.winter.body}</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section-tight section-snow" aria-labelledby="related-title">
+    <div class="container">
+      <h2 id="related-title" class="related-title">Related services</h2>
+      <ul class="related" role="list">
+        {
+          related.map((r) => (
+            <li>
+              <a href={`/services/${r.slug}/`} class="related-card card">
+                <ServiceIcon name={r.icon} size={36} />
+                <span>
+                  <strong>{r.name}</strong>
+                  <span class="related-blurb">{r.blurb}</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="all-link">
+        <a class="arrow-link" href="/services/">See all services <ArrowRight size={18} /></a>
+      </p>
+    </div>
+  </section>
+
+  <CtaBand
+    quoteHref={quoteHref}
+    heading={isEmergency ? 'Something going wrong right now?' : `Questions about ${service.name.toLowerCase()}?`}
+    body={isEmergency
+      ? 'Call the emergency line. A dispatcher answers 24/7, quotes the after-hours rate and tells you what to do until the van arrives.'
+      : 'Call to book a visit, or send a quick request and we will get back to you within one business day.'}
+  />
+</Base>
+
+<style>
+  .hero-icon {
+    display: none;
+  }
+  @media (min-width: 56rem) {
+    .hero-icon {
+      display: grid;
+      place-items: center;
+      justify-self: end;
+      width: 13rem;
+      height: 13rem;
+      border-radius: 50%;
+      background: rgb(251 249 245 / 0.06);
+      border: 1px solid rgb(251 249 245 / 0.12);
+      color: var(--snow-50);
+    }
+    .hero-icon :global(.svc-icon) {
+      --icon-accent: var(--larch-300);
+    }
+  }
+  .detail-grid {
+    display: grid;
+    gap: 1.5rem;
+  }
+  @media (min-width: 56rem) {
+    .detail-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .detail-card {
+    padding: clamp(1.5rem, 1rem + 2vw, 2.25rem);
+  }
+  .detail-card h2 {
+    font-size: var(--step-2);
+    margin-bottom: 1.25rem;
+  }
+  .included {
+    border-top: 4px solid var(--forest-600);
+  }
+  .signs {
+    border-top: 4px solid var(--larch-500);
+  }
+  .winter {
+    margin-top: 1.5rem;
+    display: grid;
+    gap: 1.25rem;
+    padding: clamp(1.5rem, 1rem + 2vw, 2.25rem);
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(80% 120% at 100% 0%, rgb(169 182 190 / 0.18), transparent 60%),
+      var(--slate-800);
+  }
+  @media (min-width: 40rem) {
+    .winter {
+      grid-template-columns: auto 1fr;
+    }
+  }
+  .winter-icon {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    background: rgb(251 249 245 / 0.1);
+    color: var(--snow-50);
+  }
+  .winter h2 {
+    color: var(--snow-50);
+    font-size: var(--step-2);
+    margin: 0.6rem 0 0.6rem;
+  }
+  .winter p:not(.eyebrow) {
+    color: #d5dde2;
+    max-width: 70ch;
+  }
+  .related-title {
+    font-size: var(--step-2);
+    margin-bottom: 1.25rem;
+  }
+  .related {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  .related-card {
+    display: flex;
+    gap: 1rem;
+    padding: 1.25rem;
+    height: 100%;
+    text-decoration: none;
+    color: var(--slate-900);
+  }
+  .related-card:hover {
+    border-color: var(--larch-400);
+    color: var(--slate-900);
+  }
+  .related-card :global(.svc-icon) {
+    color: var(--forest-800);
+  }
+  .related-card strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    color: var(--forest-900);
+    margin-bottom: 0.25rem;
+  }
+  .related-card:hover strong {
+    text-decoration: underline;
+  }
+  .related-blurb {
+    font-size: var(--step--1);
+    color: var(--muted);
+  }
+  .all-link {
+    margin-top: 1.5rem;
+  }
+</style>

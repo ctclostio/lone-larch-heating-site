@@ -1,0 +1,66 @@
+---
+import LarchMark from './LarchMark.astro';
+
+interface Props {
+  tone?: 'dark' | 'light';
+}
+const { tone = 'dark' } = Astro.props;
+---
+
+<span class:list={['logo', `logo-${tone}`]}>
+  <LarchMark size={42} class="logo-mark" />
+  <span class="logo-text">
+    <span class="logo-name">Lone Larch</span>
+    <span class="logo-sub">Heating &amp; Plumbing</span>
+  </span>
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    line-height: 1;
+  }
+  .logo-text {
+    display: grid;
+    gap: 0.3rem;
+    white-space: nowrap;
+  }
+  .logo-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.35rem;
+    letter-spacing: -0.02em;
+    color: var(--forest-900);
+  }
+  .logo-sub {
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--larch-700);
+  }
+  @media (max-width: 30rem) {
+    .logo {
+      gap: 0.5rem;
+    }
+    .logo :global(.logo-mark) {
+      width: 36px;
+      height: 36px;
+    }
+    .logo-name {
+      font-size: 1.15rem;
+    }
+    .logo-sub {
+      font-size: 0.56rem;
+      letter-spacing: 0.1em;
+    }
+  }
+  .logo-light .logo-name {
+    color: var(--snow-50);
+  }
+  .logo-light .logo-sub {
+    color: var(--larch-300);
+  }
+</style>

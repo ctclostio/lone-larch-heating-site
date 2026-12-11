@@ -1,0 +1,563 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Phone from '@lucide/astro/icons/phone';
+import Mail from '@lucide/astro/icons/mail';
+import MapPin from '@lucide/astro/icons/map-pin';
+import Clock from '@lucide/astro/icons/clock';
+import CircleAlert from '@lucide/astro/icons/circle-exclamation-point';
+import Send from '@lucide/astro/icons/send';
+import { business, towns } from '../data/site';
+import { services } from '../data/services';
+
+const crumbs = [{ name: 'Contact', href: '/contact/' }];
+
+const urgencyOptions = [
+  { value: 'emergency', label: 'Emergency, today', hint: 'No heat, an active leak or a sewer backup. Calling is faster.' },
+  { value: 'this-week', label: 'This week', hint: 'Something is not right, but it can wait a day or two.' },
+  { value: 'flexible', label: 'Flexible', hint: 'Quotes, tune-ups, planned replacements.' },
+];
+---
+
+<Base
+  title="Contact & Request a Quote"
+  description="Request a heating or plumbing quote from Lone Larch in Kalispell, MT, or call (406) 555-0142. Emergency line answered 24/7 across the Flathead Valley."
+  crumbs={crumbs}
+>
+  <PageHero
+    title="Request a quote or service call"
+    eyebrow="Contact"
+    lede="Tell us what is going on and we will get back to you within one business day. For no heat, a burst pipe or a sewer backup, please call. It is faster."
+    crumbs={crumbs}
+  />
+
+  <section class="section contact" aria-label="Contact form and details">
+    <div class="container contact-grid">
+      <div class="form-card card">
+        <h2 id="form-title">Tell us about the job</h2>
+        <p class="form-intro">All fields are required unless marked optional.</p>
+
+        <div class="error-summary" id="error-summary" tabindex="-1" role="alert" aria-labelledby="error-summary-title" hidden>
+          <h3 id="error-summary-title">Please check the highlighted fields</h3>
+          <ul></ul>
+        </div>
+
+        <form
+          id="quote-form"
+          class="quote-form"
+          name="quote"
+          method="POST"
+          action="/thanks/"
+          data-netlify="true"
+          netlify-honeypot="bot-field"
+          aria-labelledby="form-title"
+        >
+          <input type="hidden" name="form-name" value="quote" />
+          <p class="hp">
+            <label>Leave this field empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+          </p>
+
+          <div class="row-2">
+            <div class="field" data-field>
+              <label for="f-name">Your name</label>
+              <input id="f-name" name="name" type="text" autocomplete="name" required maxlength="80" />
+              <p class="field-error" id="f-name-error"><CircleAlert size={18} />Enter your name so we know who to ask for.</p>
+            </div>
+
+            <div class="field" data-field>
+              <label for="f-phone">Phone</label>
+              <input
+                id="f-phone"
+                name="phone"
+                type="tel"
+                inputmode="tel"
+                autocomplete="tel"
+                required
+                pattern="\D*(\d\D*){10,11}"
+                title="A 10-digit phone number with area code, like (406) 555-0142"
+                maxlength="25"
+                aria-describedby="f-phone-hint"
+              />
+              <p class="hint hint-after" id="f-phone-hint">Include the area code. We may call or text.</p>
+              <p class="field-error" id="f-phone-error"><CircleAlert size={18} />Enter a phone number with area code, like (406) 555-0142.</p>
+            </div>
+          </div>
+
+          <div class="field" data-field>
+            <label for="f-email">Email <span class="optional">(optional)</span></label>
+            <p class="hint" id="f-email-hint">We will send your written quote here.</p>
+            <input id="f-email" name="email" type="email" autocomplete="email" maxlength="120" aria-describedby="f-email-hint" />
+            <p class="field-error" id="f-email-error"><CircleAlert size={18} />That email does not look right. Check for a typo, or leave it blank.</p>
+          </div>
+
+          <div class="row-2">
+            <div class="field" data-field>
+              <label for="f-address">Street address <span class="optional">(optional)</span></label>
+              <input id="f-address" name="address" type="text" autocomplete="street-address" maxlength="120" />
+              <p class="field-error" id="f-address-error"><CircleAlert size={18} />Keep the address under 120 characters.</p>
+            </div>
+
+            <div class="field" data-field>
+              <label for="f-town">Town</label>
+              <select id="f-town" name="town" required>
+                <option value="">Choose your town</option>
+                {towns.map((t) => <option value={t.name}>{t.name}</option>)}
+                <option value="Kila, Marion or Coram">Kila, Marion or Coram</option>
+                <option value="Somewhere else">Somewhere else</option>
+              </select>
+              <p class="field-error" id="f-town-error"><CircleAlert size={18} />Choose your town, or pick “Somewhere else”.</p>
+            </div>
+          </div>
+
+          <div class="field" data-field>
+            <label for="f-service">Service needed</label>
+            <select id="f-service" name="service" required>
+              <option value="">Choose a service</option>
+              {services.map((s) => <option value={s.name} data-slug={s.slug}>{s.name}</option>)}
+              <option value="Larch Care Plan">Larch Care Plan (maintenance)</option>
+              <option value="Not sure">Not sure, help me figure it out</option>
+            </select>
+            <p class="field-error" id="f-service-error"><CircleAlert size={18} />Choose the service you need. “Not sure” is fine.</p>
+          </div>
+
+          <fieldset class="field urgency" data-field>
+            <legend>How soon do you need us?</legend>
+            <div class="radios">
+              {
+                urgencyOptions.map((o) => (
+                  <label class="radio" for={`u-${o.value}`}>
+                    <input type="radio" id={`u-${o.value}`} name="urgency" value={o.value} required />
+                    <span class="radio-text">
+                      <span class="radio-label">{o.label}</span>
+                      <span class="radio-hint">{o.hint}</span>
+                    </span>
+                  </label>
+                ))
+              }
+            </div>
+            <p class="field-error" id="f-urgency-error"><CircleAlert size={18} />Let us know how soon you need us.</p>
+          </fieldset>
+
+          <div class="field" data-field>
+            <label for="f-message">What is going on? <span class="optional">(optional)</span></label>
+            <p class="hint" id="f-message-hint">Make and age of the system, what you are seeing or hearing, best times to reach you.</p>
+            <textarea id="f-message" name="message" rows="5" maxlength="2000" aria-describedby="f-message-hint"></textarea>
+            <p class="field-error" id="f-message-error"><CircleAlert size={18} />Keep the message under 2,000 characters.</p>
+          </div>
+
+          <div class="submit-row">
+            <button type="submit" class="btn btn-gold btn-submit">
+              <Send size={20} /> Send request
+            </button>
+            <p class="form-note">We only use your details to answer this request. No mailing lists.</p>
+          </div>
+        </form>
+      </div>
+
+      <aside class="contact-side" aria-label="Other ways to reach us">
+        <div class="emergency-card on-dark">
+          <h2>No heat or water everywhere?</h2>
+          <p>Skip the form. Our emergency line is answered by a person 24/7.</p>
+          <a class="btn btn-gold" href={business.phone.href}><Phone size={20} /> Call {business.phone.display}</a>
+        </div>
+
+        <div class="card info-card">
+          <h2>Office</h2>
+          <ul class="info-list">
+            <li><Phone size={18} /><a href={business.phone.href}>{business.phone.display}</a></li>
+            <li><Mail size={18} /><a href={`mailto:${business.email}`}>{business.email}</a></li>
+            <li>
+              <MapPin size={18} />
+              <span>
+                {business.address.street}<br />{`${business.address.city}, ${business.address.region} ${business.address.postalCode}`}
+              </span>
+            </li>
+            <li>
+              <Clock size={18} />
+              <span>
+                {business.hours.map((h) => (
+                  <span class="hours-line">
+                    {h.label}: {h.value}
+                  </span>
+                ))}
+                <span class="hours-line">{business.emergencyHours}</span>
+              </span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card info-card">
+          <h2>What happens next</h2>
+          <ol class="next">
+            <li>We read every request the same business day.</li>
+            <li>We call or text to confirm details and offer a time window.</li>
+            <li>The tech arrives, diagnoses, and gives you a written price before starting.</li>
+          </ol>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<script is:inline>
+  // Progressive enhancement: inline errors + an error summary. Without JS the browser's
+  // built-in validation (required, type, pattern) still blocks bad submissions.
+  (function () {
+    var form = document.getElementById('quote-form');
+    var summary = document.getElementById('error-summary');
+    if (!form || !summary || !form.checkValidity) return;
+    var list = summary.querySelector('ul');
+    var groups = Array.prototype.slice.call(form.querySelectorAll('[data-field]'));
+    var attempted = false;
+    form.noValidate = true;
+
+    function controlsOf(g) {
+      return Array.prototype.slice.call(g.querySelectorAll('input, select, textarea'));
+    }
+    function update(g) {
+      var controls = controlsOf(g);
+      var err = g.querySelector('.field-error');
+      var invalid = controls.some(function (c) { return !c.validity.valid; });
+      controls.forEach(function (c) {
+        var ids = (c.getAttribute('aria-describedby') || '').split(' ').filter(function (id) { return id && id !== err.id; });
+        if (invalid) { ids.push(err.id); c.setAttribute('aria-invalid', 'true'); } else { c.removeAttribute('aria-invalid'); }
+        if (ids.length) { c.setAttribute('aria-describedby', ids.join(' ')); } else { c.removeAttribute('aria-describedby'); }
+      });
+      g.classList.toggle('is-invalid', invalid);
+      return invalid;
+    }
+
+    // Pre-select the service when arriving from a service page (?service=slug).
+    var slug = new URLSearchParams(location.search).get('service');
+    if (slug) {
+      Array.prototype.forEach.call(form.querySelectorAll('#f-service option'), function (o) {
+        if (o.getAttribute('data-slug') === slug) o.selected = true;
+      });
+    }
+
+    form.addEventListener('change', function (e) {
+      var g = e.target.closest('[data-field]');
+      if (g) update(g);
+    });
+    form.addEventListener('input', function (e) {
+      if (!attempted) return;
+      var g = e.target.closest('[data-field]');
+      if (g) update(g);
+    });
+    form.addEventListener('submit', function (e) {
+      attempted = true;
+      var bad = groups.filter(update);
+      list.textContent = '';
+      if (!bad.length) { summary.hidden = true; return; }
+      e.preventDefault();
+      bad.forEach(function (g) {
+        var first = controlsOf(g)[0];
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = '#' + first.id;
+        a.textContent = g.querySelector('.field-error').textContent.trim();
+        a.addEventListener('click', function (ev) { ev.preventDefault(); first.focus(); });
+        li.appendChild(a);
+        list.appendChild(li);
+      });
+      summary.hidden = false;
+      summary.focus();
+    });
+  })();
+</script>
+
+<style>
+  .contact-grid {
+    display: grid;
+    gap: 2rem;
+  }
+  @media (min-width: 62rem) {
+    .contact-grid {
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+      gap: 2.5rem;
+      align-items: start;
+    }
+  }
+  .form-card {
+    padding: clamp(1.4rem, 1rem + 2.5vw, 2.75rem);
+  }
+  .form-card > h2 {
+    font-size: var(--step-2);
+  }
+  .form-intro {
+    margin-top: 0.4rem;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+  .quote-form {
+    display: grid;
+    gap: 1.4rem;
+    margin-top: 1.75rem;
+  }
+  .hp {
+    display: none;
+  }
+  .row-2 {
+    display: grid;
+    gap: 1.4rem;
+  }
+  @media (min-width: 40rem) {
+    .row-2 {
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+    }
+  }
+  .field {
+    display: grid;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+  fieldset.field {
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .field label,
+  .field legend {
+    font-weight: 700;
+    color: var(--slate-900);
+  }
+  .field legend {
+    padding: 0;
+    margin-bottom: 0.4rem;
+  }
+  .optional {
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .hint {
+    font-size: var(--step--1);
+    color: var(--muted);
+    margin-top: -0.2rem;
+  }
+  .hint-after {
+    margin-top: 0;
+  }
+  .field input:not([type='radio']),
+  .field select,
+  .field textarea {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.7rem 0.9rem;
+    background: var(--snow-50);
+    border: 2px solid #8d989f;
+    border-radius: var(--radius-sm);
+    color: var(--slate-900);
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+  .field textarea {
+    resize: vertical;
+    min-height: 8rem;
+  }
+  .field select {
+    appearance: none;
+    padding-right: 2.75rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%231a3328' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.85rem center;
+    cursor: pointer;
+  }
+  .field input:not([type='radio']):hover,
+  .field select:hover,
+  .field textarea:hover {
+    border-color: var(--slate-600);
+  }
+  .field input:not([type='radio']):focus-visible,
+  .field select:focus-visible,
+  .field textarea:focus-visible {
+    outline: none;
+    border-color: var(--forest-700);
+    box-shadow: 0 0 0 4px rgb(47 90 69 / 0.28);
+    background: #fff;
+  }
+  .radios {
+    display: grid;
+    gap: 0.6rem;
+  }
+  @media (min-width: 40rem) {
+    .radios {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .radio {
+    display: flex;
+    gap: 0.7rem;
+    align-items: flex-start;
+    padding: 0.85rem 0.95rem;
+    background: var(--snow-50);
+    border: 2px solid var(--line);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition:
+      border-color 0.15s ease,
+      background-color 0.15s ease;
+  }
+  .field .radio {
+    font-weight: 400;
+  }
+  .radio:hover {
+    border-color: var(--slate-500);
+  }
+  .radio:has(input:checked) {
+    border-color: var(--forest-700);
+    background: var(--forest-100);
+  }
+  .radio:has(input[value='emergency']:checked) {
+    border-color: var(--ember-600);
+    background: #fbeae5;
+  }
+  .radio input {
+    width: 1.2rem;
+    height: 1.2rem;
+    margin-top: 0.2rem;
+    accent-color: var(--forest-700);
+    flex: none;
+  }
+  .radio-text {
+    display: grid;
+    gap: 0.15rem;
+  }
+  .radio-label {
+    font-weight: 700;
+  }
+  .radio-hint {
+    font-size: var(--step--1);
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  /* Errors: shown by JS (.is-invalid) or, without JS, by :user-invalid after interaction. */
+  .field-error {
+    display: none;
+    align-items: flex-start;
+    gap: 0.4rem;
+    color: var(--ember-700);
+    font-weight: 600;
+    font-size: var(--step--1);
+  }
+  .field-error :global(svg) {
+    margin-top: 0.1rem;
+  }
+  .field.is-invalid .field-error,
+  .field:has(:user-invalid) .field-error {
+    display: flex;
+  }
+  .field.is-invalid input:not([type='radio']),
+  .field.is-invalid select,
+  .field.is-invalid textarea,
+  .field :user-invalid:not([type='radio']) {
+    border-color: var(--ember-600);
+    background: #fff;
+  }
+  .field.is-invalid .radio {
+    border-color: var(--ember-600);
+  }
+  .error-summary {
+    margin-top: 1.5rem;
+    padding: 1.1rem 1.25rem;
+    border: 3px solid var(--ember-600);
+    border-radius: var(--radius);
+    background: #fdf3f0;
+  }
+  .error-summary:focus-visible {
+    outline: 3px solid var(--forest-600);
+    outline-offset: 3px;
+  }
+  .error-summary h3 {
+    font-size: var(--step-1);
+    color: var(--ember-700);
+  }
+  .error-summary ul {
+    margin-top: 0.5rem;
+    padding-left: 1.2rem;
+  }
+  .error-summary a {
+    color: var(--ember-700);
+    font-weight: 600;
+  }
+  .submit-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
+    align-items: center;
+    padding-top: 0.5rem;
+  }
+  .btn-submit {
+    min-height: 3.4rem;
+    padding-inline: 1.8rem;
+    font-size: 1.05rem;
+  }
+  .form-note {
+    font-size: var(--step--1);
+    color: var(--muted);
+    flex: 1 1 14rem;
+  }
+
+  /* Side column */
+  .contact-side {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .emergency-card {
+    padding: 1.75rem;
+    border-radius: var(--radius);
+    background:
+      radial-gradient(100% 100% at 100% 0%, rgb(255 255 255 / 0.12), transparent 60%),
+      var(--ember-600);
+    color: #fff;
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+  }
+  .emergency-card h2 {
+    font-size: var(--step-2);
+    color: #fff;
+  }
+  .emergency-card .btn {
+    margin-top: 0.5rem;
+  }
+  .info-card {
+    padding: 1.5rem 1.6rem;
+  }
+  .info-card h2 {
+    font-size: var(--step-1);
+    margin-bottom: 1rem;
+  }
+  .info-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.8rem;
+  }
+  .info-list li {
+    display: grid;
+    grid-template-columns: 1.25rem 1fr;
+    gap: 0.7rem;
+    align-items: start;
+  }
+  .info-list :global(svg) {
+    margin-top: 0.25rem;
+    color: var(--forest-600);
+  }
+  .hours-line {
+    display: block;
+  }
+  .next {
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 0.6rem;
+    color: var(--slate-700);
+  }
+  .next li::marker {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--larch-700);
+  }
+</style>

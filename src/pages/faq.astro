@@ -1,0 +1,62 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { faqs } from '../data/content';
+import { business } from '../data/site';
+
+const crumbs = [{ name: 'FAQ', href: '/faq/' }];
+const schema = [
+  {
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<Base
+  title="Heating & Plumbing FAQ for Flathead Valley Homes"
+  description="Answers about 24/7 emergency service, frozen pipes, cold-climate heat pumps, repair pricing, winterization and water heaters in the Flathead Valley."
+  crumbs={crumbs}
+  schema={schema}
+>
+  <PageHero
+    title="Frequently asked questions"
+    eyebrow="FAQ"
+    lede="Straight answers to what people ask us most. Do not see yours? Call the office and ask a person."
+    crumbs={crumbs}
+  />
+
+  <section class="section" aria-label="Questions and answers">
+    <div class="container-narrow">
+      <div class="faq">
+        {
+          faqs.map((f, i) => (
+            <details open={i === 0}>
+              <summary>{f.q}</summary>
+              <p class="answer">{f.a}</p>
+            </details>
+          ))
+        }
+      </div>
+      <p class="still">
+        Still have a question? Call <a href={business.phone.href}>{business.phone.display}</a> or{' '}
+        <a href="/contact/">send us a note</a>.
+      </p>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .still {
+    margin-top: 2rem;
+    text-align: center;
+    color: var(--muted);
+  }
+</style>

@@ -1,0 +1,582 @@
+---
+import Base from '../layouts/Base.astro';
+import HeroScene from '../components/HeroScene.astro';
+import Ridge from '../components/Ridge.astro';
+import ServiceIcon from '../components/ServiceIcon.astro';
+import AreaMap from '../components/AreaMap.astro';
+import ReviewCard from '../components/ReviewCard.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Phone from '@lucide/astro/icons/phone';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import Check from '@lucide/astro/icons/check';
+import ThermometerSnowflake from '@lucide/astro/icons/thermometer-snowflake';
+import ClipboardCheck from '@lucide/astro/icons/clipboard-check';
+import MountainSnow from '@lucide/astro/icons/mountain-snow';
+import ShieldCheck from '@lucide/astro/icons/shield-check';
+import { business, towns } from '../data/site';
+import { services } from '../data/services';
+import { reviews, faqs } from '../data/content';
+
+const reasons = [
+  {
+    icon: ThermometerSnowflake,
+    title: 'Below zero, you go first',
+    body: 'When it is under 0°F, homes with no heat move ahead of routine work, with priority for infants, seniors and anyone with medical needs.',
+  },
+  {
+    icon: ClipboardCheck,
+    title: 'Price before the wrench',
+    body: 'You approve a written flat-rate price before any work starts. No hourly meter running and no surprise overtime math.',
+  },
+  {
+    icon: MountainSnow,
+    title: 'Built for cold-climate homes',
+    body: 'Heat pumps sized for −20° nights, outdoor units mounted above the drifts, and condensate lines that will not freeze shut.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Clean, careful, local',
+    body: 'Boot covers and drop cloths on every job, background-checked techs who live here, and a one-year warranty on repairs.',
+  },
+];
+
+const stats = [
+  { value: String(business.founded), label: 'Keeping valley homes warm since' },
+  { value: '24/7', label: 'Emergency line, answered by a person' },
+  { value: '7', label: 'Towns served across the Flathead' },
+  { value: '1 yr', label: 'Parts and labor warranty on repairs' },
+];
+
+const teaser = faqs.filter((f) => f.teaser);
+---
+
+<Base
+  title="Lone Larch Heating & Plumbing | Kalispell & Flathead Valley"
+  rawTitle
+  description="Furnace and boiler repair, cold-climate heat pumps, water heaters and drain cleaning in Kalispell, Whitefish and the Flathead Valley. 24/7 emergency service."
+>
+  <section class="hero on-dark" aria-labelledby="hero-title">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Kalispell · Whitefish · Bigfork</p>
+        <h1 id="hero-title">Heat that holds through a Flathead winter.</h1>
+        <p class="lede">
+          Furnace and boiler repair, cold-climate heat pumps, water heaters and drain work for homes from Whitefish to
+          Bigfork. When it is −20° and the heat quits, a real person answers, day or night.
+        </p>
+        <div class="btn-row hero-ctas">
+          <a class="btn btn-gold btn-lg" href={business.phone.href}>
+            <Phone size={20} /> Call {business.phone.display}
+          </a>
+          <a class="btn btn-outline btn-lg" href="/contact/">
+            Request a quote <ArrowRight size={20} />
+          </a>
+        </div>
+        <ul class="hero-trust">
+          <li><Check size={18} /> 24/7 no-heat and burst-pipe response</li>
+          <li><Check size={18} /> Written flat-rate price before work starts</li>
+          <li><Check size={18} /> Licensed, insured and local since {business.founded}</li>
+        </ul>
+      </div>
+      <div class="hero-art">
+        <div class="hero-frame">
+          <HeroScene />
+        </div>
+        <p class="hero-badge">
+          <ThermometerSnowflake size={22} />
+          <span><strong>Below 0°F?</strong> No-heat calls jump the line.</span>
+        </p>
+      </div>
+    </div>
+    <Ridge fill="var(--snow-50)" back="rgb(251 249 245 / 0.1)" class="hero-ridge" />
+  </section>
+
+  <section class="section services" aria-labelledby="services-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">What we do</p>
+        <h2 id="services-title">Fixed, installed and kept running all winter</h2>
+        <p>Six services, one crew that knows how valley homes are built, and vans stocked for the repairs that cannot wait.</p>
+      </div>
+      <ul class="service-grid" role="list">
+        {
+          services.map((s) => (
+            <li class="service-card card">
+              <span class="service-icon">
+                <ServiceIcon name={s.icon} size={44} />
+              </span>
+              <h3>
+                <a href={`/services/${s.slug}/`}>{s.name}</a>
+              </h3>
+              <p>{s.blurb}</p>
+              <span class="service-more" aria-hidden="true">
+                Details <ArrowRight size={18} />
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="section-foot">
+        <a class="arrow-link" href="/services/">
+          Compare all heating and plumbing services <ArrowRight size={18} />
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section section-snow why" aria-labelledby="why-title">
+    <div class="container why-grid">
+      <div class="why-intro">
+        <p class="eyebrow">Why Lone Larch</p>
+        <h2 id="why-title">The crew Flathead neighbors call when it is cold</h2>
+        <p class="lede">
+          We are a local shop, not a call center. The person who answers knows where Somers is, and the tech who shows
+          up has thawed more frozen pipes than most people have seen.
+        </p>
+        <dl class="stats">
+          {
+            stats.map((s) => (
+              <div>
+                <dt>{s.label}</dt>
+                <dd>{s.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+      <ul class="reasons" role="list">
+        {
+          reasons.map((r) => (
+            <li class="reason card">
+              <span class="reason-icon">
+                <r.icon size={24} />
+              </span>
+              <h3>{r.title}</h3>
+              <p>{r.body}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section area" aria-labelledby="area-title">
+    <div class="container area-grid">
+      <div>
+        <p class="eyebrow">Service area</p>
+        <h2 id="area-title">From Whitefish to the north shore of Flathead Lake</h2>
+        <p class="lede">
+          Our shop is in Kalispell, so most of the valley is a short drive. Here is where our vans are every day:
+        </p>
+        <ul class="town-chips" role="list">
+          {
+            towns.map((t) => (
+              <li>
+                <span class="town-name">{t.name}</span>
+                <span class="town-drive">{t.drive}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="area-more">
+          <a class="arrow-link" href="/service-area/">
+            See the service area map and town notes <ArrowRight size={18} />
+          </a>
+        </p>
+      </div>
+      <div class="area-map-wrap card">
+        <AreaMap compact />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-forest on-dark reviews" aria-labelledby="reviews-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Reviews</p>
+        <h2 id="reviews-title">Neighbors who have been there</h2>
+        <p>No heat at 2 a.m., a frozen line in a rental, a cabin three states away. Here is how it went.</p>
+      </div>
+      <ul class="review-grid" role="list">
+        {
+          reviews.slice(0, 3).map((r) => (
+            <li>
+              <ReviewCard review={r} />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section faq-teaser" aria-labelledby="faq-title">
+    <div class="container faq-grid">
+      <div class="faq-intro">
+        <p class="eyebrow">Questions</p>
+        <h2 id="faq-title">Straight answers before you call</h2>
+        <p class="lede">The things people ask us most, especially in January.</p>
+        <p>
+          <a class="arrow-link" href="/faq/">
+            Read all frequently asked questions <ArrowRight size={18} />
+          </a>
+        </p>
+      </div>
+      <div class="faq">
+        {
+          teaser.map((f) => (
+            <details>
+              <summary>{f.q}</summary>
+              <p class="answer">{f.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  /* Hero */
+  .hero {
+    position: relative;
+    background:
+      radial-gradient(90% 70% at 85% 10%, rgb(227 167 58 / 0.16), transparent 60%),
+      linear-gradient(180deg, var(--forest-900), var(--forest-800));
+    padding-top: clamp(2.5rem, 1.5rem + 4vw, 5rem);
+    overflow: hidden;
+  }
+  .hero-grid {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  @media (min-width: 60rem) {
+    .hero-grid {
+      grid-template-columns: 1.05fr 1fr;
+      gap: 3.5rem;
+    }
+  }
+  .hero h1 {
+    color: var(--snow-50);
+    margin-top: 1rem;
+    max-width: 14ch;
+  }
+  .hero .lede {
+    margin-top: 1.25rem;
+  }
+  .hero-ctas {
+    margin-top: 2rem;
+  }
+  .btn-lg {
+    min-height: 3.4rem;
+    padding-inline: 1.6rem;
+    font-size: 1.05rem;
+  }
+  @media (max-width: 30rem) {
+    .hero-ctas .btn {
+      flex: 1 1 100%;
+    }
+  }
+  .hero-trust {
+    list-style: none;
+    padding: 0;
+    margin-top: 1.75rem;
+    display: grid;
+    gap: 0.5rem;
+    color: #d5ded9;
+    font-size: var(--step--1);
+  }
+  .hero-trust li {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  .hero-trust svg {
+    color: var(--larch-300);
+  }
+  .hero-art {
+    position: relative;
+  }
+
+  .hero-frame {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow:
+      0 30px 60px -30px rgb(0 0 0 / 0.6),
+      0 0 0 1px rgb(255 255 255 / 0.08);
+  }
+  .hero-badge {
+    position: relative;
+    margin: -1.75rem 0 0 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    max-width: 19rem;
+    padding: 0.8rem 1rem;
+    background: var(--snow-50);
+    color: var(--slate-900);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    font-size: var(--step--1);
+    line-height: 1.35;
+  }
+  .hero-badge svg {
+    color: var(--ember-600);
+  }
+  @media (min-width: 60rem) {
+    .hero-art {
+      padding-bottom: 1.5rem;
+    }
+    .hero-badge {
+      position: absolute;
+      margin: 0;
+      left: clamp(-1rem, -2vw, 0rem);
+      bottom: 0;
+    }
+  }
+  .hero :global(.hero-ridge) {
+    margin-top: clamp(2.5rem, 2rem + 3vw, 4rem);
+    margin-bottom: -2px;
+  }
+
+  /* Services */
+  .service-grid {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  }
+  .service-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1.6rem;
+    transition:
+      box-shadow 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.2s ease;
+  }
+  .service-card:hover,
+  .service-card:focus-within {
+    border-color: var(--larch-400);
+    box-shadow: var(--shadow);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .service-card:hover {
+      transform: translateY(-3px);
+    }
+  }
+  .service-icon {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    margin-bottom: 0.4rem;
+    border-radius: 14px;
+    background: var(--snow-100);
+    color: var(--forest-800);
+  }
+  .service-card h3 a {
+    color: var(--forest-900);
+    text-decoration: none;
+  }
+  .service-card h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+  }
+  .service-card h3 a:focus-visible {
+    outline: none;
+  }
+  .service-card h3 a:focus-visible::after {
+    outline: 3px solid var(--forest-600);
+    outline-offset: 3px;
+  }
+  .service-card p {
+    color: var(--muted);
+    flex: 1;
+  }
+  .service-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 700;
+    font-size: var(--step--1);
+    color: var(--larch-700);
+  }
+  .section-foot {
+    margin-top: 2rem;
+  }
+
+  /* Why */
+  .why-grid {
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (min-width: 62rem) {
+    .why-grid {
+      grid-template-columns: 1fr 1.15fr;
+      gap: 4rem;
+      align-items: start;
+    }
+  }
+  .why-intro h2 {
+    margin-top: 0.9rem;
+  }
+  .why-intro .lede {
+    margin-top: 1rem;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    margin-top: 2rem;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .stats div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0.25rem;
+    padding: 1.1rem 1.2rem;
+    background: var(--snow-50);
+  }
+  .stats dd {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--step-3);
+    line-height: 1;
+    color: var(--forest-800);
+  }
+  .stats dt {
+    font-size: var(--step--1);
+    color: var(--muted);
+    line-height: 1.35;
+  }
+  .reasons {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 40rem) {
+    .reasons {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .reason {
+    padding: 1.5rem;
+    display: grid;
+    gap: 0.6rem;
+    align-content: start;
+  }
+  .reason-icon {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--forest-800);
+    color: var(--larch-300);
+  }
+  .reason p {
+    color: var(--muted);
+  }
+
+  /* Area */
+  .area-grid {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  @media (min-width: 56rem) {
+    .area-grid {
+      grid-template-columns: 1.2fr 1fr;
+      gap: 4rem;
+    }
+  }
+  .area h2 {
+    margin-top: 0.9rem;
+  }
+  .area .lede {
+    margin-top: 1rem;
+  }
+  .town-chips {
+    list-style: none;
+    padding: 0;
+    margin-top: 1.5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr));
+    gap: 0.6rem;
+  }
+  .town-chips li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.7rem 0.95rem;
+    background: var(--snow-0);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+  .town-name {
+    font-weight: 700;
+  }
+  .town-drive {
+    font-size: var(--step--1);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .area-more {
+    margin-top: 1.5rem;
+  }
+  .area-map-wrap {
+    padding: 0.75rem;
+    max-width: 26rem;
+    width: 100%;
+    justify-self: center;
+    overflow: hidden;
+  }
+
+  /* Reviews */
+  .reviews h2 {
+    color: var(--snow-50);
+  }
+  .review-grid {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  .review-grid :global(.review) {
+    color: var(--slate-900);
+  }
+
+  /* FAQ teaser */
+  .faq-grid {
+    display: grid;
+    gap: 2rem;
+  }
+  @media (min-width: 56rem) {
+    .faq-grid {
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 4rem;
+      align-items: start;
+    }
+  }
+  .faq-intro h2 {
+    margin-top: 0.9rem;
+  }
+  .faq-intro .lede {
+    margin: 1rem 0 1.5rem;
+  }
+</style>

@@ -1,0 +1,294 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import ServiceIcon from '../../components/ServiceIcon.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Toolbox from '../../components/Toolbox.astro';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import Check from '@lucide/astro/icons/check';
+import CircleAlert from '@lucide/astro/icons/circle-exclamation-point';
+import Phone from '@lucide/astro/icons/phone';
+import { services } from '../../data/services';
+import { business } from '../../data/site';
+
+const crumbs = [{ name: 'Services', href: '/services/' }];
+
+const steps = [
+  { title: 'Call or send a request', body: 'Tell us what is going on. Emergencies get dispatched right away; everything else gets a scheduled two-hour window.' },
+  { title: 'Diagnosis and a written price', body: 'The tech finds the problem, explains it in plain English and gives you a flat-rate price. Nothing starts until you approve it.' },
+  { title: 'Fixed right, cleaned up', body: 'Most repairs are finished on the first visit. We test the system, clean up, and leave a written summary of the work.' },
+];
+---
+
+<Base
+  title="Heating & Plumbing Services in Kalispell, MT"
+  description="Furnace and boiler repair, cold-climate heat pumps, water heaters, drain cleaning, winterization and 24/7 emergency service across the Flathead Valley."
+  crumbs={crumbs}
+>
+  <PageHero
+    title="Heating and plumbing services for Flathead homes"
+    eyebrow="Services"
+    lede="From a furnace that will not light to a cabin that needs shutting down for the winter, here is what we do and what is included every time."
+    crumbs={crumbs}
+  >
+    <div class="btn-row">
+      <a class="btn btn-gold" href={business.phone.href}><Phone size={20} /> Call {business.phone.display}</a>
+      <a class="btn btn-outline" href="/contact/">Request a quote <ArrowRight size={20} /></a>
+    </div>
+  </PageHero>
+
+  <section class="section-tight" aria-labelledby="jump-title">
+    <div class="container">
+      <h2 id="jump-title" class="visually-hidden">Jump to a service</h2>
+      <ul class="jump" role="list">
+        {
+          services.map((s) => (
+            <li>
+              <a href={`#${s.slug}`}>
+                <ServiceIcon name={s.icon} size={28} />
+                {s.name}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <div class="container service-list">
+    {
+      services.map((s, i) => (
+        <section class:list={['svc', { alt: i % 2 === 1 }]} id={s.slug} aria-labelledby={`${s.slug}-title`}>
+          <div class="svc-head">
+            <span class="svc-icon-wrap">
+              <ServiceIcon name={s.icon} size={52} />
+            </span>
+            <div>
+              <h2 id={`${s.slug}-title`}>{s.name}</h2>
+              <p class="svc-blurb">{s.blurb}</p>
+            </div>
+          </div>
+          <div class="svc-cols">
+            <div>
+              <h3>Typical signs</h3>
+              <ul class="sign-list">
+                {s.signs.slice(0, 4).map((sign) => (
+                  <li>
+                    <CircleAlert size={20} />
+                    <span>{sign}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h3>What is included</h3>
+              <ul class="check-list">
+                {s.included.slice(0, 4).map((item) => (
+                  <li>
+                    <Check size={20} />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <p class="svc-link">
+            <a class="arrow-link" href={`/services/${s.slug}/`}>
+              Full details on {s.name.toLowerCase()} <ArrowRight size={18} />
+            </a>
+          </p>
+        </section>
+      ))
+    }
+  </div>
+
+  <section class="section section-snow" aria-labelledby="how-title">
+    <div class="container how-grid">
+      <div>
+        <p class="eyebrow">How every job works</p>
+        <h2 id="how-title">Three steps, no surprises</h2>
+        <ol class="steps">
+          {
+            steps.map((st, i) => (
+              <li>
+                <span class="step-num" aria-hidden="true">{i + 1}</span>
+                <div>
+                  <h3>{st.title}</h3>
+                  <p>{st.body}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+      <aside class="plan card" aria-labelledby="plan-title">
+        <Toolbox />
+        <h2 id="plan-title">The Larch Care Plan</h2>
+        <p class="plan-price"><strong>$189</strong> / year</p>
+        <ul class="check-list">
+          <li><Check size={20} /><span>Fall furnace or boiler tune-up</span></li>
+          <li><Check size={20} /><span>Spring plumbing and water heater check</span></li>
+          <li><Check size={20} /><span>Priority scheduling during cold snaps</span></li>
+          <li><Check size={20} /><span>10% off repairs, no diagnostic fee</span></li>
+        </ul>
+        <a class="btn btn-forest" href="/contact/">Ask about the plan</a>
+      </aside>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .jump {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+    gap: 0.6rem;
+  }
+  .jump a {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.75rem 1rem;
+    background: var(--snow-0);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    color: var(--forest-900);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .jump a:hover {
+    border-color: var(--larch-400);
+    background: var(--snow-100);
+  }
+  .service-list {
+    display: grid;
+    gap: 1.5rem;
+    padding-bottom: clamp(3rem, 2rem + 4vw, 5rem);
+  }
+  .svc {
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    background: var(--snow-0);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+  .svc.alt {
+    background: var(--snow-100);
+  }
+  .svc-head {
+    display: flex;
+    gap: 1.1rem;
+    align-items: flex-start;
+  }
+  .svc-icon-wrap {
+    display: grid;
+    place-items: center;
+    width: 4.25rem;
+    height: 4.25rem;
+    border-radius: 16px;
+    background: var(--forest-800);
+    color: var(--snow-50);
+    flex: none;
+  }
+  .svc-icon-wrap :global(.svc-icon) {
+    --icon-accent: var(--larch-300);
+  }
+  .svc h2 {
+    font-size: var(--step-2);
+  }
+  .svc-blurb {
+    margin-top: 0.4rem;
+    color: var(--muted);
+    max-width: 60ch;
+  }
+  .svc-cols {
+    display: grid;
+    gap: 2rem;
+    margin-top: 1.75rem;
+  }
+  @media (min-width: 48rem) {
+    .svc-cols {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .svc h3 {
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--larch-700);
+    margin-bottom: 1rem;
+  }
+  .svc-link {
+    margin-top: 1.75rem;
+  }
+  .how-grid {
+    display: grid;
+    gap: 3rem;
+  }
+  @media (min-width: 60rem) {
+    .how-grid {
+      grid-template-columns: 1.4fr 1fr;
+      gap: 4rem;
+      align-items: start;
+    }
+  }
+  .how-grid h2 {
+    margin-top: 0.9rem;
+  }
+  .steps {
+    list-style: none;
+    padding: 0;
+    margin-top: 2rem;
+    display: grid;
+    gap: 1.5rem;
+  }
+  .steps li {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: 1rem;
+  }
+  .step-num {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: var(--larch-400);
+    color: var(--slate-900);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.35rem;
+  }
+  .steps h3 {
+    margin-bottom: 0.3rem;
+  }
+  .steps p {
+    color: var(--muted);
+  }
+  .plan {
+    padding: 2rem;
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+  }
+  .plan h2 {
+    font-size: var(--step-2);
+  }
+  .plan-price {
+    color: var(--muted);
+  }
+  .plan-price strong {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    color: var(--forest-800);
+  }
+  .plan .check-list {
+    margin-bottom: 0.5rem;
+  }
+</style>
