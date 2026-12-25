@@ -67,7 +67,7 @@ scripts/screenshots.mjs  docs/cover.png and docs/screenshot-*.png
 scripts/make-images.mjs  og.png and PNG icons, rendered from the site's own SVGs
 ```
 
-There is no database or backend. Business details live in `src/data/*.ts`, so changing the phone number, hours or towns there updates every page, the JSON-LD and the form options.
+There is no database or backend. Business details live in `src/data/*.ts`, so changing the phone number, hours or towns there updates every page, the JSON-LD and the form options. A few things are kept by hand: the town positions and title in `AreaMap.astro`, the footer's Sunday line, and the phone number in `scripts/make-images.mjs` (which draws `public/og.png`) and `scripts/smoke.mjs`.
 
 ## Local setup
 

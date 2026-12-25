@@ -1,4 +1,5 @@
 // Reviews and FAQ copy. The business is fictional (see the footer note), so are these reviewers.
+import { business, townList } from './site';
 
 export interface Review {
   quote: string;
@@ -62,7 +63,7 @@ export interface Faq {
 export const faqs: Faq[] = [
   {
     q: 'Do you really answer the phone at night?',
-    a: 'Yes. The emergency line, (406) 555-0142, is answered 24 hours a day by an on-call dispatcher, not a voicemail box. For no heat, burst pipes, sewer backups and leaking tanks we dispatch a technician around the clock and quote the after-hours rate before anyone gets in the van.',
+    a: `Yes. The emergency line, ${business.phone.display}, is answered 24 hours a day by an on-call dispatcher, not a voicemail box. For no heat, burst pipes, sewer backups and leaking tanks we dispatch a technician around the clock and quote the after-hours rate before anyone gets in the van.`,
     teaser: true,
   },
   {
@@ -82,7 +83,7 @@ export const faqs: Faq[] = [
   },
   {
     q: 'Which towns do you serve?',
-    a: 'Kalispell, Whitefish, Columbia Falls, Bigfork, Somers, Lakeside and Evergreen, plus the county roads in between. We also cover Kila, Marion and Coram by arrangement; call and ask.',
+    a: `${townList}, plus the county roads in between. We also cover Kila, Marion and Coram by arrangement; call and ask.`,
   },
   {
     q: 'Do you work on boilers and in-floor radiant heat?',
