@@ -75,6 +75,23 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
   </div>
 </header>
 
+<script is:inline>
+  // The menu opens and closes without this. It adds: Escape closes, and moving focus past the last link
+  // closes it too, so the focused element is not hidden behind the open panel.
+  (function () {
+    var menu = document.querySelector('.site-header .menu');
+    if (!menu) return;
+    menu.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || !menu.open) return;
+      menu.open = false;
+      menu.querySelector('summary').focus();
+    });
+    menu.addEventListener('focusout', function (e) {
+      if (e.relatedTarget && !menu.contains(e.relatedTarget)) menu.open = false;
+    });
+  })();
+</script>
+
 <style>
   .site-header {
     position: sticky;

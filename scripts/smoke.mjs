@@ -206,6 +206,22 @@ const interceptPost = async (page, posts) => {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   check(overflow <= 0, `horizontal overflow at 390px: ${overflow}px`);
 
+  // Keyboard: Escape closes the menu, and so does tabbing out of it (the panel covers the breadcrumb).
+  const menuOpen = () => page.evaluate(() => document.querySelector('.menu').open);
+  await page.goto(`${BASE}/faq/`, { waitUntil: 'networkidle' });
+  await page.focus('.menu summary');
+  await page.keyboard.press('Enter');
+  check(await menuOpen(), 'Enter opens the mobile menu');
+  await page.focus('.menu-panel a[href="/about/"]');
+  await page.keyboard.press('Escape');
+  check(!(await menuOpen()), 'Escape closes the mobile menu');
+  check(await page.evaluate(() => document.activeElement?.matches('.menu summary')), 'Escape returns focus to the menu button');
+  await page.keyboard.press('Enter');
+  await page.focus('.menu-ctas a:last-child');
+  check(await menuOpen(), 'mobile menu stays open while focus is inside');
+  await page.keyboard.press('Tab');
+  check(!(await menuOpen()), 'tabbing out closes the mobile menu');
+
   // 320px is also what a 1280px window at 400% zoom gets (WCAG 1.4.10).
   await page.setViewportSize({ width: 320, height: 640 });
   const headerRight = await page.evaluate(() => document.querySelector('.header-actions').getBoundingClientRect().right);
