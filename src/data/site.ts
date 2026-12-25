@@ -79,6 +79,9 @@ export const towns: Town[] = [
   },
 ];
 
+/** "Kalispell, Evergreen, … and Lakeside", for running text. */
+export const townList = `${towns.slice(0, -1).map((t) => t.name).join(', ')} and ${towns[towns.length - 1].name}`;
+
 export const nav = [
   { href: '/services/', label: 'Services' },
   { href: '/service-area/', label: 'Service Area' },
