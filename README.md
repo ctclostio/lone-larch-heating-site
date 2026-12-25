@@ -115,7 +115,7 @@ CHROME_PATH="C:/Program Files/Google/Chrome/Application/chrome.exe" \
 
 `netlify.toml` already sets the build command (`npm run build`), the publish directory (`dist`), Node 24, long-cache headers for `/_astro/*` and `/fonts/*`, and basic security headers. Netlify serves `404.html` for unknown URLs automatically, so no redirect rules are needed. This is a multi-page site, so do **not** add an SPA `/* /index.html 200` fallback.
 
-**Site URL (canonical links, sitemap, robots.txt, OG image URLs):** `astro.config.mjs` reads `SITE_URL`, then Netlify's built-in `URL` variable, then falls back to the placeholder `https://lonelarch.example.com`. On Netlify the primary site URL is used automatically. To pin a custom domain, either set an environment variable `SITE_URL=https://www.your-domain.com` or edit the fallback line in `astro.config.mjs`.
+**Site URL (canonical links, sitemap, robots.txt, OG image URLs):** `astro.config.mjs` reads `SITE_URL`, then Netlify's built-in `URL` variable, then falls back to the placeholder `https://lonelarch.example.com`. On Netlify the primary site URL is used automatically. To pin a custom domain, set an environment variable `SITE_URL=https://www.your-domain.com`. Editing the fallback line in `astro.config.mjs` only affects builds outside Netlify, because Netlify always sets `URL`.
 
 ## Turn on real email / payments / alerts
 
