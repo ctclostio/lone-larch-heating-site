@@ -205,6 +205,11 @@ const interceptPost = async (page, posts) => {
   check(await page.locator('.menu-panel a[href="/service-area/"]').isVisible(), 'mobile menu opens');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   check(overflow <= 0, `horizontal overflow at 390px: ${overflow}px`);
+
+  // 320px is also what a 1280px window at 400% zoom gets (WCAG 1.4.10).
+  await page.setViewportSize({ width: 320, height: 640 });
+  const headerRight = await page.evaluate(() => document.querySelector('.header-actions').getBoundingClientRect().right);
+  check(headerRight <= 320, `header runs past the right edge at 320px (${headerRight}px)`);
   await ctx.close();
 }
 

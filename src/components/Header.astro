@@ -238,6 +238,18 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
     }
   }
 
+  /* Below about 354px the brand, Call and menu no longer fit: Call becomes icon-only (aria-label names it). */
+  @media (max-width: 22.4rem) {
+    .header-call {
+      width: 2.75rem;
+      height: 2.75rem;
+      padding: 0;
+    }
+    .header-call span {
+      display: none;
+    }
+  }
+
   @media (min-width: 66rem) {
     .nav-desktop {
       display: block;

@@ -83,7 +83,7 @@ npm run preview      # serve dist/ on http://localhost:4321
 With `npm run preview` running in another terminal:
 
 ```bash
-npm run smoke        # 281 checks; exits 1 on any failure
+npm run smoke        # 282 checks; exits 1 on any failure
 npm run screenshots  # regenerate docs/cover.png and docs/screenshot-*.png
 npm run images       # regenerate public/og.png and the PNG icons
 ```
@@ -99,7 +99,7 @@ The smoke test checks:
 - the form with JavaScript on: error summary, `aria-invalid`, and the POST body (captured by intercepting the request)
 - the form with JavaScript off: native validation, then a successful POST that lands on `/thanks/`
 - the mobile menu and click-to-call button
-- no horizontal overflow at 360 px
+- no horizontal overflow at 360 px, and a header that fits at 320 px
 
 To run Lighthouse yourself:
 
