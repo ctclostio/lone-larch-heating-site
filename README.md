@@ -83,7 +83,7 @@ npm run preview      # serve dist/ on http://localhost:4321
 With `npm run preview` running in another terminal:
 
 ```bash
-npm run smoke        # 268 checks; exits 1 on any failure
+npm run smoke        # 281 checks; exits 1 on any failure
 npm run screenshots  # regenerate docs/cover.png and docs/screenshot-*.png
 npm run images       # regenerate public/og.png and the PNG icons
 ```

@@ -82,6 +82,8 @@ const internalLinks = new Set();
     check(info.scripts.length === 0, `${path}: external scripts found: ${info.scripts.join(', ')}`);
     if (path === '/thanks/') check(info.robots.includes('noindex'), '/thanks/: should be noindex');
     else check(!info.robots.includes('noindex'), `${path}: unexpectedly noindex`);
+    const navCurrent = await page.locator('.nav-desktop [aria-current]').evaluateAll((els) => els.map((a) => [a.getAttribute('href'), a.getAttribute('aria-current')]));
+    check(navCurrent.every(([href, v]) => v === (href === path ? 'page' : 'true')), `${path}: nav aria-current ${JSON.stringify(navCurrent)}`);
     info.links.forEach((l) => internalLinks.add(l.split('#')[0].split('?')[0]));
 
     check(errors.length === 0, `${path}: console errors: ${errors.join(' | ')}`);
