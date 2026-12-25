@@ -167,6 +167,7 @@ const interceptPost = async (page, posts) => {
   check(unlabeled.length === 0, `controls without labels: ${unlabeled.join(', ')}`);
 
   await page.selectOption('#f-service', '');
+  await page.fill('#f-name', '   '); // spaces only must count as empty
   await page.click('button[type=submit]');
   const state = await page.evaluate(() => ({
     summaryVisible: !document.getElementById('error-summary').hidden,

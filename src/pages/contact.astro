@@ -60,7 +60,7 @@ const urgencyOptions = [
           <div class="row-2">
             <div class="field" data-field>
               <label for="f-name">Your name</label>
-              <input id="f-name" name="name" type="text" autocomplete="name" required maxlength="80" />
+              <input id="f-name" name="name" type="text" autocomplete="name" required pattern=".*\S.*" title="Your name" maxlength="80" />
               <p class="field-error" id="f-name-error"><CircleAlert size={18} />Enter your name so we know who to ask for.</p>
             </div>
 
