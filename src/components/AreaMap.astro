@@ -19,7 +19,7 @@ const places = [
   { name: 'Whitefish', ...project(48.411, -114.337), anchor: 'end', dx: -12, dy: 4 },
   { name: 'Columbia Falls', ...project(48.372, -114.181), anchor: 'start', dx: 12, dy: -6 },
   { name: 'Evergreen', ...project(48.229, -114.276), anchor: 'start', dx: 12, dy: -2 },
-  { name: 'Kalispell', ...project(48.196, -114.313), anchor: 'end', dx: -14, dy: 6, hq: true },
+  { name: 'Kalispell', ...project(48.196, -114.313), anchor: 'end', dx: -20, dy: 6, hq: true },
   { name: 'Somers', ...project(48.08, -114.234), anchor: 'end', dx: -12, dy: -4 },
   { name: 'Lakeside', ...project(48.02, -114.236), anchor: 'end', dx: -12, dy: 5 },
   { name: 'Bigfork', ...project(48.063, -114.073), anchor: 'start', dx: 12, dy: -2 },
@@ -39,8 +39,8 @@ const roads = [
 // Simple mountain glyphs for the ranges around the valley.
 const peaks = [
   [455, 70, 26], [492, 96, 20], [418, 104, 18], [470, 150, 16],
-  [488, 330, 18], [470, 400, 22], [494, 470, 18], [480, 540, 20], [500, 610, 16],
-  [26, 320, 16], [44, 400, 20], [22, 480, 18], [52, 560, 16], [30, 640, 20], [60, 720, 16],
+  [488, 330, 18], [470, 400, 22], [462, 470, 18], [480, 540, 20], [500, 610, 16],
+  [26, 320, 16], [44, 400, 20], [50, 480, 18], [52, 560, 16], [30, 640, 20], [60, 720, 16],
 ] as const;
 const peakPath = peaks
   .map(([x, y, s]) => `M${x - s} ${y + s * 0.8}L${x} ${y - s * 0.8}L${x + s} ${y + s * 0.8}Z`)
@@ -101,7 +101,7 @@ const scalePx = 21.7 * scaleMiles;
     stroke-linecap="round"
   ></path>
   <path
-    d="M234 650 C280 640 340 646 380 652 C396 655 402 660 414 670 C420 700 426 750 434 800 L270 800 C264 770 262 746 262 730 C258 700 240 682 234 650Z"
+    d="M256 650 C290 642 340 646 380 652 C390 654 396 662 399 672 C403 700 408 750 413 800 L270 800 C264 770 262 746 262 730 C259 705 256 685 256 650Z"
     fill={`url(#${id}-lake)`}
   ></path>
 
@@ -113,12 +113,13 @@ const scalePx = 21.7 * scaleMiles;
 
   <!-- Labels for features -->
   <g class="map-feature" fill="#3d5a6b" font-style="italic" text-anchor="middle">
-    <text x="350" y="735" font-size="17">Flathead Lake</text>
+    <text x="334" y="735" font-size="17" fill="#26313a">Flathead Lake</text>
     <text x="118" y="34" font-size="12">Whitefish Lake</text>
     <text x="372" y="244" font-size="12" transform="rotate(-8 372 244)">Flathead River</text>
   </g>
   <g class="map-feature" fill="#5b6b76" font-size="11" letter-spacing="2" text-anchor="middle" font-weight="600">
-    <text x="452" y="30">GLACIER N.P. ↗</text>
+    <text x="496" y="30" text-anchor="end">GLACIER N.P.</text>
+    <path d="M499 29.5 L506 22.5 M500.5 22.5 H506 V28" fill="none" stroke="#5b6b76" stroke-width="1.5"></path>
     <text x="500" y="470" transform="rotate(90 500 470)">SWAN RANGE</text>
     <text x="14" y="520" transform="rotate(-90 14 520)">SALISH MOUNTAINS</text>
   </g>
@@ -157,7 +158,7 @@ const scalePx = 21.7 * scaleMiles;
         </text>
       ))
     }
-    <text x={P.Kalispell.x - 14} y={P.Kalispell.y + 24} text-anchor="end" class="hq-note" paint-order="stroke" stroke="#f5f1e9" stroke-width="4">
+    <text x={P.Kalispell.x + P.Kalispell.dx} y={P.Kalispell.y + 24} text-anchor="end" class="hq-note" paint-order="stroke" stroke="#f5f1e9" stroke-width="4">
       Our shop
     </text>
   </g>

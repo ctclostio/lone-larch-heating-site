@@ -6,7 +6,8 @@ import X from '@lucide/astro/icons/x';
 import { business, nav } from '../data/site';
 
 const path = Astro.url.pathname;
-const isCurrent = (href: string) => path === href || path.startsWith(href);
+// "page" only for the link to this very page; a parent section (Services on a service page) gets "true".
+const current = (href: string) => (path === href ? 'page' : path.startsWith(href) ? 'true' : undefined);
 ---
 
 <header class="site-header">
@@ -21,7 +22,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
         {
           nav.map((item) => (
             <li>
-              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+              <a href={item.href} aria-current={current(item.href)}>
                 {item.label}
               </a>
             </li>
@@ -54,7 +55,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
               {
                 nav.map((item) => (
                   <li>
-                    <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                    <a href={item.href} aria-current={current(item.href)}>
                       {item.label}
                     </a>
                   </li>
@@ -73,6 +74,23 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
     </div>
   </div>
 </header>
+
+<script is:inline>
+  // The menu opens and closes without this. It adds: Escape closes, and moving focus past the last link
+  // closes it too, so the focused element is not hidden behind the open panel.
+  (function () {
+    var menu = document.querySelector('.site-header .menu');
+    if (!menu) return;
+    menu.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || !menu.open) return;
+      menu.open = false;
+      menu.querySelector('summary').focus();
+    });
+    menu.addEventListener('focusout', function (e) {
+      if (e.relatedTarget && !menu.contains(e.relatedTarget)) menu.open = false;
+    });
+  })();
+</script>
 
 <style>
   .site-header {
@@ -122,7 +140,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
     background: var(--snow-200);
     color: var(--forest-900);
   }
-  .nav-desktop a[aria-current='page'] {
+  .nav-desktop a[aria-current] {
     color: var(--forest-900);
     box-shadow: inset 0 -2px 0 var(--larch-500);
     border-radius: 0;
@@ -211,7 +229,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
     color: var(--forest-900);
     text-decoration: none;
   }
-  .menu-panel nav a[aria-current='page'] {
+  .menu-panel nav a[aria-current] {
     color: var(--larch-700);
   }
   .menu-ctas {
@@ -234,6 +252,18 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
       overflow: hidden;
       clip: rect(0 0 0 0);
       white-space: nowrap;
+    }
+  }
+
+  /* Below about 354px the brand, Call and menu no longer fit: Call becomes icon-only (aria-label names it). */
+  @media (max-width: 22.4rem) {
+    .header-call {
+      width: 2.75rem;
+      height: 2.75rem;
+      padding: 0;
+    }
+    .header-call span {
+      display: none;
     }
   }
 

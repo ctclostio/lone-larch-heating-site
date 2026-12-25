@@ -82,6 +82,8 @@ const internalLinks = new Set();
     check(info.scripts.length === 0, `${path}: external scripts found: ${info.scripts.join(', ')}`);
     if (path === '/thanks/') check(info.robots.includes('noindex'), '/thanks/: should be noindex');
     else check(!info.robots.includes('noindex'), `${path}: unexpectedly noindex`);
+    const navCurrent = await page.locator('.nav-desktop [aria-current]').evaluateAll((els) => els.map((a) => [a.getAttribute('href'), a.getAttribute('aria-current')]));
+    check(navCurrent.every(([href, v]) => v === (href === path ? 'page' : 'true')), `${path}: nav aria-current ${JSON.stringify(navCurrent)}`);
     info.links.forEach((l) => internalLinks.add(l.split('#')[0].split('?')[0]));
 
     check(errors.length === 0, `${path}: console errors: ${errors.join(' | ')}`);
@@ -203,6 +205,27 @@ const interceptPost = async (page, posts) => {
   check(await page.locator('.menu-panel a[href="/service-area/"]').isVisible(), 'mobile menu opens');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   check(overflow <= 0, `horizontal overflow at 390px: ${overflow}px`);
+
+  // Keyboard: Escape closes the menu, and so does tabbing out of it (the panel covers the breadcrumb).
+  const menuOpen = () => page.evaluate(() => document.querySelector('.menu').open);
+  await page.goto(`${BASE}/faq/`, { waitUntil: 'networkidle' });
+  await page.focus('.menu summary');
+  await page.keyboard.press('Enter');
+  check(await menuOpen(), 'Enter opens the mobile menu');
+  await page.focus('.menu-panel a[href="/about/"]');
+  await page.keyboard.press('Escape');
+  check(!(await menuOpen()), 'Escape closes the mobile menu');
+  check(await page.evaluate(() => document.activeElement?.matches('.menu summary')), 'Escape returns focus to the menu button');
+  await page.keyboard.press('Enter');
+  await page.focus('.menu-ctas a:last-child');
+  check(await menuOpen(), 'mobile menu stays open while focus is inside');
+  await page.keyboard.press('Tab');
+  check(!(await menuOpen()), 'tabbing out closes the mobile menu');
+
+  // 320px is also what a 1280px window at 400% zoom gets (WCAG 1.4.10).
+  await page.setViewportSize({ width: 320, height: 640 });
+  const headerRight = await page.evaluate(() => document.querySelector('.header-actions').getBoundingClientRect().right);
+  check(headerRight <= 320, `header runs past the right edge at 320px (${headerRight}px)`);
   await ctx.close();
 }
 

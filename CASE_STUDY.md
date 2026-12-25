@@ -10,7 +10,7 @@ I designed and built a complete site for Lone Larch Heating & Plumbing, a fictio
 
 The quote form uses Netlify Forms with a honeypot field and a custom thank-you page. It validates and submits with JavaScript turned off, and adds an accessible error summary when JavaScript is on. All illustration is original SVG, and the fonts are self-hosted. Local SEO comes from unique metadata, a sitemap and LocalBusiness structured data.
 
-**Result:** Lighthouse mobile scored 100 in Performance, Accessibility, Best Practices and SEO on the home, contact and service pages, with 0.8-second largest contentful paint and zero layout shift. A 268-check browser test covers every page, link and form path.
+**Result:** Lighthouse mobile scored 100 in Performance, Accessibility, Best Practices and SEO on the home, contact and service pages, with 0.8-second largest contentful paint and zero layout shift. A 287-check browser test covers every page, link and form path.
 
 ## Key features
 

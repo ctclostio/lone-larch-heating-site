@@ -19,7 +19,7 @@ A fast, accessible marketing site for a (fictional) Kalispell, Montana heating, 
   - With JavaScript, a small inline script (under 3 KB) adds inline error messages, `aria-invalid` and `aria-describedby` wiring, and a focusable error summary. It also pre-selects the service when you arrive from a service page (`/contact/?service=heat-pumps`).
 - **Original visual system:** a hand-built SVG hero scene (ridgelines, a golden western larch, a warm cabin and the service van), a larch logo mark, ridgeline section dividers, custom duotone service icons, a toolbox illustration and the area map. No stock photos.
 - **SEO:** unique titles and meta descriptions, canonical URLs, Open Graph and Twitter cards with a 1200×630 image, `sitemap-index.xml` from `@astrojs/sitemap`, a generated `robots.txt`, and JSON-LD: `HVACBusiness` + `Plumber` with address, geo, hours, a 24/7 emergency contact point and an offer catalog on every page, `Service` on service pages, `FAQPage` on the FAQ page, and `BreadcrumbList` on inner pages.
-- **Accessibility:** semantic landmarks, skip link, one `h1` per page, labelled controls, visible focus styles, AA contrast, `prefers-reduced-motion` respected, and the mobile menu is a native `<details>` element that works without JavaScript.
+- **Accessibility:** semantic landmarks, skip link, one `h1` per page, labelled controls, visible focus styles, AA contrast, `prefers-reduced-motion` respected, and the mobile menu is a native `<details>` element that works without JavaScript (a few inline lines add Escape to close, and close it when focus leaves).
 
 ## Lighthouse scores
 
@@ -35,7 +35,7 @@ All three pages: FCP 0.8 s, LCP 0.8 s, TBT 0 ms, CLS 0.
 
 How the speed is achieved:
 
-- Static HTML only. No framework runtime, and the only script is the small inline form enhancement on `/contact/`.
+- Static HTML only. No framework runtime, and the only scripts are a few inline lines for the mobile menu and the small inline form enhancement on `/contact/`.
 - All CSS is inlined into each page (`build.inlineStylesheets: 'always'`), so there are no render-blocking requests.
 - Two self-hosted variable fonts (Fraunces for headings, Public Sans for text), Latin subset, woff2, about 63 KB total. Both use `font-display: swap` and are preloaded. Metric-matched fallback faces (`size-adjust`, `ascent-override`) keep text from shifting when the fonts swap in.
 - All artwork is inline SVG with fixed aspect ratios, so there are no image requests and no layout shift.
@@ -83,7 +83,7 @@ npm run preview      # serve dist/ on http://localhost:4321
 With `npm run preview` running in another terminal:
 
 ```bash
-npm run smoke        # 268 checks; exits 1 on any failure
+npm run smoke        # 287 checks; exits 1 on any failure
 npm run screenshots  # regenerate docs/cover.png and docs/screenshot-*.png
 npm run images       # regenerate public/og.png and the PNG icons
 ```
@@ -98,8 +98,8 @@ The smoke test checks:
 - the Netlify form attributes in the static HTML
 - the form with JavaScript on: error summary, `aria-invalid`, and the POST body (captured by intercepting the request)
 - the form with JavaScript off: native validation, then a successful POST that lands on `/thanks/`
-- the mobile menu and click-to-call button
-- no horizontal overflow at 360 px
+- the mobile menu (including Escape and tabbing out of it) and click-to-call button
+- no horizontal overflow at 360 px, and a header that fits at 320 px
 
 To run Lighthouse yourself:
 
