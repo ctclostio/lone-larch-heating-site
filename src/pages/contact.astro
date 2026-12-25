@@ -433,7 +433,8 @@ const urgencyOptions = [
     line-height: 1.4;
   }
 
-  /* Errors: shown by JS (.is-invalid) or, without JS, by :user-invalid after interaction. */
+  /* Errors: shown by JS (.is-invalid) or, without JS, by :user-invalid after interaction.
+     Keep the two sets apart: one unsupported selector in a list drops the whole rule. */
   .field-error {
     display: none;
     align-items: flex-start;
@@ -445,19 +446,24 @@ const urgencyOptions = [
   .field-error :global(svg) {
     margin-top: 0.1rem;
   }
-  .field.is-invalid .field-error,
-  .field:has(:user-invalid) .field-error {
+  .field.is-invalid .field-error {
     display: flex;
   }
   .field.is-invalid input:not([type='radio']),
   .field.is-invalid select,
-  .field.is-invalid textarea,
-  .field :user-invalid:not([type='radio']) {
+  .field.is-invalid textarea {
     border-color: var(--ember-600);
     background: #fff;
   }
   .field.is-invalid .radio {
     border-color: var(--ember-600);
+  }
+  .field:has(:user-invalid) .field-error {
+    display: flex;
+  }
+  .field :user-invalid:not([type='radio']) {
+    border-color: var(--ember-600);
+    background: #fff;
   }
   .error-summary {
     margin-top: 1.5rem;
