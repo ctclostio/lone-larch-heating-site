@@ -184,9 +184,13 @@ const interceptPost = async (page, posts) => {
   check(state.describedOk, 'error text linked with aria-describedby');
   check(posts.length === 0, 'invalid form must not submit');
 
-  await page.fill('#f-phone', '12345');
-  await page.click('button[type=submit]');
-  check(await page.locator('#f-phone-error').isVisible(), 'phone pattern error visible for a short number');
+  const acceptedPhones = [];
+  for (const phone of ['12345', '(406) 555-01999', '1 406 555 019']) {
+    await page.fill('#f-phone', phone);
+    await page.click('button[type=submit]');
+    if (!(await page.locator('#f-phone-error').isVisible())) acceptedPhones.push(phone);
+  }
+  check(acceptedPhones.length === 0, `phone pattern error visible for numbers with missing or extra digits: ${acceptedPhones.join(', ')}`);
 
   await fillValid(page);
   await Promise.all([page.waitForURL('**/thanks/'), page.click('button[type=submit]')]);
