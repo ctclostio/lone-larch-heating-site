@@ -44,7 +44,7 @@ const schema = [
     <div class="btn-row">
       <a class:list={['btn', isEmergency ? 'btn-ember' : 'btn-gold']} href={business.phone.href}>
         <Phone size={20} />
-        {isEmergency ? `Emergency line ${business.phone.display}` : `Call ${business.phone.display}`}
+        <span class="call-label">{isEmergency ? 'Emergency line' : 'Call'} <span class="nowrap">{business.phone.display}</span></span>
       </a>
       <a class="btn btn-outline" href={quoteHref}>Request a quote <ArrowRight size={20} /></a>
     </div>
@@ -129,6 +129,14 @@ const schema = [
 </Base>
 
 <style>
+  /* "Emergency line (406) 555-0142" is wider than a 320px screen: wrap before the number. */
+  .call-label {
+    white-space: normal;
+    text-align: center;
+  }
+  .nowrap {
+    white-space: nowrap;
+  }
   .hero-icon {
     display: none;
   }
