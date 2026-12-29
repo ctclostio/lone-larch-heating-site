@@ -5,14 +5,14 @@ import AreaMap from '../components/AreaMap.astro';
 import CtaBand from '../components/CtaBand.astro';
 import MapPin from '@lucide/astro/icons/map-pin';
 import Clock from '@lucide/astro/icons/clock';
-import { business, towns } from '../data/site';
+import { business, towns, townList } from '../data/site';
 
 const crumbs = [{ name: 'Service Area', href: '/service-area/' }];
 ---
 
 <Base
   title="Service Area: Kalispell, Whitefish, Bigfork & More"
-  description="Lone Larch serves Kalispell, Whitefish, Columbia Falls, Bigfork, Somers, Lakeside and Evergreen with heating, plumbing and 24/7 emergency service."
+  description={`Lone Larch serves ${townList} with heating, plumbing and 24/7 emergency service.`}
   crumbs={crumbs}
 >
   <PageHero

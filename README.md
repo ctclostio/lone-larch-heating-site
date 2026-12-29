@@ -67,7 +67,7 @@ scripts/screenshots.mjs  docs/cover.png and docs/screenshot-*.png
 scripts/make-images.mjs  og.png and PNG icons, rendered from the site's own SVGs
 ```
 
-There is no database or backend. Business details live in `src/data/*.ts`, so changing the phone number, hours or towns there updates every page, the JSON-LD and the form options.
+There is no database or backend. Business details live in `src/data/*.ts`, so changing the phone number, hours or towns there updates every page, the JSON-LD and the form options. A few things are kept by hand: the town positions and title in `AreaMap.astro`, the footer's Sunday line, and the phone number in `scripts/make-images.mjs` (which draws `public/og.png`) and `scripts/smoke.mjs`.
 
 ## Local setup
 
@@ -115,7 +115,7 @@ CHROME_PATH="C:/Program Files/Google/Chrome/Application/chrome.exe" \
 
 `netlify.toml` already sets the build command (`npm run build`), the publish directory (`dist`), Node 24, long-cache headers for `/_astro/*` and `/fonts/*`, and basic security headers. Netlify serves `404.html` for unknown URLs automatically, so no redirect rules are needed. This is a multi-page site, so do **not** add an SPA `/* /index.html 200` fallback.
 
-**Site URL (canonical links, sitemap, robots.txt, OG image URLs):** `astro.config.mjs` reads `SITE_URL`, then Netlify's built-in `URL` variable, then falls back to the placeholder `https://lonelarch.example.com`. On Netlify the primary site URL is used automatically. To pin a custom domain, either set an environment variable `SITE_URL=https://www.your-domain.com` or edit the fallback line in `astro.config.mjs`.
+**Site URL (canonical links, sitemap, robots.txt, OG image URLs):** `astro.config.mjs` reads `SITE_URL`, then Netlify's built-in `URL` variable, then falls back to the placeholder `https://lonelarch.example.com`. On Netlify the primary site URL is used automatically. To pin a custom domain, set an environment variable `SITE_URL=https://www.your-domain.com`. Editing the fallback line in `astro.config.mjs` only affects builds outside Netlify, because Netlify always sets `URL`.
 
 ## Turn on real email / payments / alerts
 

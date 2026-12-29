@@ -4,7 +4,7 @@ import Ridge from './Ridge.astro';
 import Phone from '@lucide/astro/icons/phone';
 import Mail from '@lucide/astro/icons/mail';
 import MapPin from '@lucide/astro/icons/map-pin';
-import { business, towns } from '../data/site';
+import { business, townList } from '../data/site';
 import { services } from '../data/services';
 
 const year = new Date().getFullYear();
@@ -86,7 +86,7 @@ const year = new Date().getFullYear();
 
     <div class="container footer-towns">
       <p>
-        Serving {towns.map((t) => t.name).slice(0, -1).join(', ')} and {towns[towns.length - 1].name}, Montana.
+        Serving {townList}, Montana.
       </p>
     </div>
 

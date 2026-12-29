@@ -43,7 +43,7 @@ const reasons = [
 const stats = [
   { value: String(business.founded), label: 'Keeping valley homes warm since' },
   { value: '24/7', label: 'Emergency line, answered by a person' },
-  { value: '7', label: 'Towns served across the Flathead' },
+  { value: String(towns.length), label: 'Towns served across the Flathead' },
   { value: '1 yr', label: 'Parts and labor warranty on repairs' },
 ];
 
@@ -195,7 +195,7 @@ const teaser = faqs.filter((f) => f.teaser);
       <div class="section-head">
         <p class="eyebrow">Reviews</p>
         <h2 id="reviews-title">Neighbors who have been there</h2>
-        <p>No heat at 2 a.m., a frozen line in a rental, a cabin three states away. Here is how it went.</p>
+        <p>No heat at 2 a.m., a heat pump in Whitefish, a cabin three states away. Here is how it went.</p>
       </div>
       <ul class="review-grid" role="list">
         {
