@@ -60,7 +60,7 @@ const urgencyOptions = [
           <div class="row-2">
             <div class="field" data-field>
               <label for="f-name">Your name</label>
-              <input id="f-name" name="name" type="text" autocomplete="name" required maxlength="80" />
+              <input id="f-name" name="name" type="text" autocomplete="name" required pattern=".*\S.*" title="Your name" maxlength="80" />
               <p class="field-error" id="f-name-error"><CircleAlert size={18} />Enter your name so we know who to ask for.</p>
             </div>
 
@@ -73,7 +73,7 @@ const urgencyOptions = [
                 inputmode="tel"
                 autocomplete="tel"
                 required
-                pattern="\D*(\d\D*){10,11}"
+                pattern="\D*(1\D*)?[2-9]\D*(\d\D*){9}"
                 title="A 10-digit phone number with area code, like (406) 555-0142"
                 maxlength="25"
                 aria-describedby="f-phone-hint"
@@ -345,12 +345,10 @@ const urgencyOptions = [
     min-height: 3rem;
     padding: 0.7rem 0.9rem;
     background: var(--snow-50);
-    border: 2px solid #8d989f;
+    border: 2px solid #808c94;
     border-radius: var(--radius-sm);
     color: var(--slate-900);
-    transition:
-      border-color 0.15s ease,
-      box-shadow 0.15s ease;
+    transition: border-color 0.15s ease;
   }
   .field textarea {
     resize: vertical;
@@ -372,10 +370,8 @@ const urgencyOptions = [
   .field input:not([type='radio']):focus-visible,
   .field select:focus-visible,
   .field textarea:focus-visible {
-    outline: none;
     border-color: var(--forest-700);
-    box-shadow: 0 0 0 4px rgb(47 90 69 / 0.28);
-    background: #fff;
+    background-color: #fff;
   }
   .radios {
     display: grid;
@@ -433,7 +429,8 @@ const urgencyOptions = [
     line-height: 1.4;
   }
 
-  /* Errors: shown by JS (.is-invalid) or, without JS, by :user-invalid after interaction. */
+  /* Errors: shown by JS (.is-invalid) or, without JS, by :user-invalid after interaction.
+     Keep the two sets apart: one unsupported selector in a list drops the whole rule. */
   .field-error {
     display: none;
     align-items: flex-start;
@@ -445,19 +442,24 @@ const urgencyOptions = [
   .field-error :global(svg) {
     margin-top: 0.1rem;
   }
-  .field.is-invalid .field-error,
-  .field:has(:user-invalid) .field-error {
+  .field.is-invalid .field-error {
     display: flex;
   }
   .field.is-invalid input:not([type='radio']),
   .field.is-invalid select,
-  .field.is-invalid textarea,
-  .field :user-invalid:not([type='radio']) {
+  .field.is-invalid textarea {
     border-color: var(--ember-600);
-    background: #fff;
+    background-color: #fff;
   }
   .field.is-invalid .radio {
     border-color: var(--ember-600);
+  }
+  .field:has(:user-invalid) .field-error {
+    display: flex;
+  }
+  .field :user-invalid:not([type='radio']) {
+    border-color: var(--ember-600);
+    background-color: #fff;
   }
   .error-summary {
     margin-top: 1.5rem;
